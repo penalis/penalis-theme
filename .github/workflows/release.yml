@@ -1,0 +1,182 @@
+name: Build & Release
+
+# Triggered when a version tag is pushed (e.g. v1.0.0, v1.1.0).
+on:
+  push:
+    tags:
+      - 'v*'
+
+# One release at a time; never cancel a run that may already be publishing.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify, build theme ZIP, and create GitHub Release
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.VERSION }}
+      zip_name: ${{ steps.zip.outputs.ZIP_NAME }}
+
+    permissions:
+      contents: write  # required to create releases and upload assets
+
+    steps:
+      # -----------------------------------------------------------------------
+      # 1. Checkout the tagged commit
+      # -----------------------------------------------------------------------
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # -----------------------------------------------------------------------
+      # 2. Toolchain (verification only; neither PHP CLI nor Node ships in ZIP)
+      # -----------------------------------------------------------------------
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # -----------------------------------------------------------------------
+      # 3. Extract version number from the tag (strips the leading "v")
+      #    e.g. tag "v1.0.0" -> VERSION="1.0.0"
+      # -----------------------------------------------------------------------
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      # -----------------------------------------------------------------------
+      # 4. Fail fast when the tag and the theme metadata disagree.
+      # -----------------------------------------------------------------------
+      - name: Verify version metadata
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          STYLE_VERSION=$(sed -n 's/^Version:[[:space:]]*\([0-9.]*\).*/\1/p' style.css | head -n1)
+          CONST_VERSION=$(sed -n "s/^define( 'PENALIS_THEME_VERSION', '\([0-9.]*\)' );.*/\1/p" functions.php | head -n1)
+          STABLE_TAG=$(sed -n 's/^Stable tag:[[:space:]]*\([0-9.]*\).*/\1/p' readme.txt | head -n1)
+
+          echo "tag=$VERSION style.css=$STYLE_VERSION functions.php=$CONST_VERSION readme.txt=$STABLE_TAG"
+
+          [ "$STYLE_VERSION" = "$VERSION" ] || { echo "::error::style.css Version ($STYLE_VERSION) does not match tag ($VERSION)."; exit 1; }
+          [ "$CONST_VERSION" = "$VERSION" ] || { echo "::error::PENALIS_THEME_VERSION ($CONST_VERSION) does not match tag ($VERSION)."; exit 1; }
+          [ "$STABLE_TAG"    = "$VERSION" ] || { echo "::error::readme.txt Stable tag ($STABLE_TAG) does not match tag ($VERSION)."; exit 1; }
+
+          if ! grep -q "^= ${VERSION} =" readme.txt; then
+            echo "::warning::readme.txt has no changelog entry for ${VERSION}."
+          fi
+
+      # -----------------------------------------------------------------------
+      # 5. Quality gate. Nothing is packaged unless every check passes.
+      # -----------------------------------------------------------------------
+      - name: PHP 8.2 syntax lint
+        run: |
+          mapfile -t files < <(git ls-files '*.php')
+          for file in "${files[@]}"; do
+            php -l "$file" > /dev/null || exit 1
+          done
+          echo "All ${#files[@]} PHP files parse under PHP 8.2."
+
+      - name: Plain JS & theme.json validation
+        run: |
+          mapfile -t js_files < <(git ls-files 'assets/js/*.js')
+          for file in "${js_files[@]}"; do
+            node --check "$file" || exit 1
+          done
+          node -e "JSON.parse(require('fs').readFileSync('theme.json', 'utf8'));"
+          echo "All ${#js_files[@]} JS files and theme.json validated."
+
+      # -----------------------------------------------------------------------
+      # 6. Build the distributable WordPress theme ZIP
+      #    Only runtime theme files are included under penalis-theme/.
+      # -----------------------------------------------------------------------
+      - name: Build ZIP
+        id: zip
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          THEME_SLUG="penalis-theme"
+          ZIP_NAME="${THEME_SLUG}-${VERSION}.zip"
+
+          for path in style.css functions.php theme.json screenshot.png readme.txt license.txt assets inc template-parts; do
+            [ -e "$path" ] || { echo "::error::Missing required path: $path"; exit 1; }
+          done
+
+          # WordPress requires a single top-level folder matching the theme slug.
+          rm -rf "/tmp/${THEME_SLUG}"
+          mkdir -p "/tmp/${THEME_SLUG}"
+
+          cp style.css theme.json screenshot.png readme.txt license.txt *.php "/tmp/${THEME_SLUG}/"
+          cp -r assets inc template-parts "/tmp/${THEME_SLUG}/"
+
+          # Ship translations when the directory exists.
+          if [ -d languages ]; then cp -r languages "/tmp/${THEME_SLUG}/"; fi
+
+          cd /tmp
+          zip -rq "$ZIP_NAME" "${THEME_SLUG}/"
+          mv "$ZIP_NAME" "$GITHUB_WORKSPACE/"
+
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+
+      # -----------------------------------------------------------------------
+      # 7. Inspect the archive: required files must be inside, and no
+      #    development or repository metadata files may leak into the release.
+      # -----------------------------------------------------------------------
+      - name: Validate ZIP contents
+        env:
+          ZIP_NAME: ${{ steps.zip.outputs.ZIP_NAME }}
+        run: |
+          unzip -l "$ZIP_NAME"
+
+          for required in \
+            penalis-theme/style.css \
+            penalis-theme/functions.php \
+            penalis-theme/theme.json \
+            penalis-theme/screenshot.png \
+            penalis-theme/readme.txt \
+            penalis-theme/license.txt \
+            penalis-theme/assets/js/theme.js \
+            penalis-theme/assets/js/contact.js; do
+            if ! unzip -Z1 "$ZIP_NAME" | grep -qx "$required"; then
+              echo "::error::Required file missing from ZIP: $required"
+              exit 1
+            fi
+          done
+
+          if unzip -Z1 "$ZIP_NAME" | grep -qE '^penalis-theme/(\.github|\.git|\.editorconfig|\.gitignore|\.agents|\.aws|\.codex|README\.md|AGENTS\.md|CLAUDE\.md|tests/|docs/|node_modules/|vendor/)'; then
+            echo "::error::Development or repository files leaked into the ZIP."
+            exit 1
+          fi
+
+          echo "ZIP contents look correct."
+
+      # -----------------------------------------------------------------------
+      # 8. Create a GitHub Release and attach the ZIP as a release asset
+      # -----------------------------------------------------------------------
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          name: "v${{ steps.version.outputs.VERSION }}"
+          tag_name: ${{ github.ref_name }}
+          body: |
+            ## Penalis Theme v${{ steps.version.outputs.VERSION }}
+
+            Download the ZIP below and upload it via **WordPress Admin → Appearance → Themes → Add New → Upload Theme**.
+
+            No build step or server-side Node.js toolchain is required.
+
+            **Requirements:** WordPress 6.4+, PHP 8.2+.
+
+            Release notes are also listed in
+            [readme.txt](https://github.com/${{ github.repository }}/blob/main/readme.txt).
+          files: ${{ steps.zip.outputs.ZIP_NAME }}
+          draft: false
+          prerelease: false

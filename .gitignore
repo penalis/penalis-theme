@@ -1,6 +1,35 @@
-.DS_Store
-Thumbs.db
-*.zip
-*.log
+# Dependencies (if any local tooling is ever used)
 node_modules/
 vendor/
+
+# Release archives
+*.zip
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Tooling caches & logs
+.phpunit.result.cache
+.phpunit.cache/
+.phpstan/
+coverage/
+.eslintcache
+.php-cs-fixer.cache
+*.log
+npm-debug.log*
+
+# Merge and patch leftovers
+*.orig
+*.rej

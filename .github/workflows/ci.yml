@@ -1,0 +1,73 @@
+name: CI
+
+# Runs on every push and pull request targeting the main branch.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # PHP 8.2 syntax compatibility, plain JS validation, and theme metadata check.
+  # ---------------------------------------------------------------------------
+  verify:
+    name: PHP 8.2, JS, and theme metadata checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Lint shipped PHP files
+        run: |
+          mapfile -t files < <(git ls-files '*.php')
+          for file in "${files[@]}"; do
+            php -l "$file" > /dev/null || exit 1
+          done
+          echo "All ${#files[@]} PHP files parse under PHP 8.2."
+
+      - name: Check plain JS assets
+        run: |
+          mapfile -t js_files < <(git ls-files 'assets/js/*.js')
+          for file in "${js_files[@]}"; do
+            node --check "$file" || exit 1
+          done
+          echo "All ${#js_files[@]} JS files passed syntax check."
+
+      - name: Validate theme.json and version alignment
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('theme.json', 'utf8')); console.log('theme.json is valid JSON.');"
+
+          for path in style.css functions.php theme.json screenshot.png readme.txt license.txt; do
+            [ -f "$path" ] || { echo "::error::Missing required theme file: $path"; exit 1; }
+          done
+
+          STYLE_VERSION=$(sed -n 's/^Version:[[:space:]]*\([0-9.]*\).*/\1/p' style.css | head -n1)
+          CONST_VERSION=$(sed -n "s/^define( 'PENALIS_THEME_VERSION', '\([0-9.]*\)' );.*/\1/p" functions.php | head -n1)
+          STABLE_TAG=$(sed -n 's/^Stable tag:[[:space:]]*\([0-9.]*\).*/\1/p' readme.txt | head -n1)
+
+          echo "style.css=$STYLE_VERSION functions.php=$CONST_VERSION readme.txt=$STABLE_TAG"
+
+          [ -n "$STYLE_VERSION" ] || { echo "::error::Could not parse Version from style.css."; exit 1; }
+          [ "$STYLE_VERSION" = "$CONST_VERSION" ] || { echo "::error::style.css Version ($STYLE_VERSION) does not match PENALIS_THEME_VERSION ($CONST_VERSION)."; exit 1; }
+          [ "$STYLE_VERSION" = "$STABLE_TAG" ] || { echo "::error::style.css Version ($STYLE_VERSION) does not match readme.txt Stable tag ($STABLE_TAG)."; exit 1; }
