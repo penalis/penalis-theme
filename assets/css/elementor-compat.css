@@ -1,7 +1,7 @@
 /* ==========================================================================
    Penalis Theme — Elementor & Elementor Pro Coexistence Styles
-   Keeps pure-Elementor pages (Tentang, Kontak Kami, Submit Karya Tulis,
-   Join Komunitas) and Pro templates (404, Single Page) crisp in both modes.
+   Enqueued late (priority 999) so dark-mode rules cleanly override Elementor's
+   per-page generated CSS (`post-*.css`) while keeping Light Mode 100% intact.
    ========================================================================== */
 
 .pn-elementor-page {
@@ -17,33 +17,108 @@
 	font-family: var(--pn-font-sans);
 }
 
-/* Graceful Dark Mode support for Elementor-authored pages */
-html[data-theme="dark"] .elementor-section,
-html[data-theme="dark"] .e-con {
+/* ==========================================================================
+   Dark Mode Adaptation for Elementor Pages & Elementor Pro Templates
+   Covers: Tentang (#28), Kontak Kami (#30), Submit Karya Tulis (#3339),
+   Join Komunitas (#7061), 404 (#5889), and Single Page (#7408 — Kebijakan
+   Privasi #7411, Ketentuan Layanan #7447, Advertorial #7468).
+   ========================================================================== */
+
+/* 1. Remap Elementor Active Kit global color tokens */
+html[data-theme="dark"],
+html[data-theme="dark"] .elementor-kit-6,
+html[data-theme="dark"] .elementor-kit-1934 {
+	--e-global-color-secondary: #ffffff;
+	--e-global-color-text: #d1d5db;
+	--e-global-color-2b69314: #8b5cf6;
+}
+
+/* 2. Dark surface for white Elementor card containers (.e-con & form card) */
+html[data-theme="dark"] .elementor .e-con:not(.elementor-motion-effects-element-type-background),
+html[data-theme="dark"] .elementor .elementor-widget-form > .elementor-widget-container {
+	background-color: var(--pn-surface) !important;
+	border-color: var(--pn-border);
 	color: var(--pn-text);
 }
 
-html[data-theme="dark"] .elementor-widget-heading .elementor-heading-title,
-html[data-theme="dark"] .elementor-widget-theme-post-title .elementor-heading-title {
+/* Outer full-bleed page wrapper sits cleanly on dark canvas when nested */
+html[data-theme="dark"] .elementor > .e-con.e-parent:not(.elementor-motion-effects-element-type-background) {
+	background-color: var(--pn-bg) !important;
+}
+
+html[data-theme="dark"] .elementor > .e-con.e-parent > .e-con-inner > .e-con:not(.elementor-motion-effects-element-type-background),
+html[data-theme="dark"] .elementor > .e-con.e-parent > .e-con:not(.elementor-motion-effects-element-type-background) {
+	background-color: var(--pn-surface) !important;
+}
+
+/* 3. Headings, body prose, icon lists, and dividers */
+html[data-theme="dark"] .elementor .elementor-widget-heading .elementor-heading-title,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-title .elementor-heading-title,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content h1,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content h2,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content h3,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content h4,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content strong {
 	color: var(--pn-text-strong);
 }
 
-html[data-theme="dark"] .elementor-widget-text-editor,
-html[data-theme="dark"] .elementor-widget-theme-post-content,
-html[data-theme="dark"] .elementor-widget-icon-list .elementor-icon-list-text {
+html[data-theme="dark"] .elementor .elementor-widget-text-editor,
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content,
+html[data-theme="dark"] .elementor .elementor-widget-icon-list .elementor-icon-list-text {
 	color: var(--pn-text);
 }
 
-html[data-theme="dark"] .elementor-field-group .elementor-field {
-	background-color: var(--pn-surface);
+html[data-theme="dark"] .elementor .elementor-widget-icon-list .elementor-icon-list-icon i,
+html[data-theme="dark"] .elementor .elementor-widget-icon-list .elementor-icon-list-icon svg {
+	color: var(--pn-text-strong);
+	fill: var(--pn-text-strong);
+}
+
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content a,
+html[data-theme="dark"] .elementor .elementor-widget-text-editor a {
+	color: #c4b5fd !important;
+}
+
+html[data-theme="dark"] .elementor .elementor-widget-theme-post-content a:hover,
+html[data-theme="dark"] .elementor .elementor-widget-text-editor a:hover {
+	color: #ddd6fe !important;
+}
+
+/* Gutenberg muted inline color (#6f655b) used in Kebijakan Privasi & Ketentuan Layanan */
+html[data-theme="dark"] .elementor .has-text-color[style*="6f655b"] {
+	color: var(--pn-text-muted) !important;
+}
+
+html[data-theme="dark"] .elementor .elementor-divider-separator {
 	border-color: var(--pn-border-strong);
+}
+
+/* 4. Elementor Pro Form (Kontak Kami #30) */
+html[data-theme="dark"] .elementor .elementor-field-group .elementor-field,
+html[data-theme="dark"] .elementor .elementor-field-group .elementor-field-textual {
+	background-color: var(--pn-surface-alt) !important;
+	border-color: var(--pn-border-strong) !important;
+	color: var(--pn-text-strong) !important;
+}
+
+html[data-theme="dark"] .elementor .elementor-field-group .elementor-field::placeholder,
+html[data-theme="dark"] .elementor .elementor-field-group .elementor-field-textual::placeholder {
+	color: var(--pn-text-muted) !important;
+}
+
+html[data-theme="dark"] .elementor .elementor-field-group label,
+html[data-theme="dark"] .elementor .elementor-field-label {
 	color: var(--pn-text-strong);
 }
 
-html[data-theme="dark"] .elementor-field-group label {
-	color: var(--pn-text-strong);
+/* Guard submit button hover (#30 uses --e-global-color-secondary for hover bg) */
+html[data-theme="dark"] .elementor .elementor-form .elementor-button[type="submit"]:hover,
+html[data-theme="dark"] .elementor .elementor-form .e-form__buttons__wrapper__button:hover {
+	background-color: #d9a32a !important;
+	color: #121316 !important;
 }
 
-html[data-theme="dark"] .elementor-divider-separator {
-	border-color: var(--pn-border-strong);
+/* 5. Ensure Elementor CTA buttons keep crisp white label text */
+html[data-theme="dark"] .elementor .elementor-button {
+	color: #ffffff;
 }

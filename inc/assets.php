@@ -98,15 +98,6 @@ function penalis_theme_enqueue_assets() {
 		);
 	}
 
-	if ( class_exists( '\Elementor\Plugin' ) ) {
-		wp_enqueue_style(
-			'penalis-elementor-compat',
-			PENALIS_THEME_URI . 'assets/css/elementor-compat.css',
-			array( 'penalis-components' ),
-			penalis_theme_asset_version( 'assets/css/elementor-compat.css' )
-		);
-	}
-
 	// Single vanilla JS file (deferred).
 	wp_enqueue_script(
 		'penalis-theme',
@@ -124,3 +115,23 @@ function penalis_theme_enqueue_assets() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'penalis_theme_enqueue_assets', 20 );
+
+/**
+ * Enqueue Elementor coexistence styles late so dark-mode overrides run after
+ * Elementor's per-page generated CSS (`post-*.css`).
+ *
+ * @return void
+ */
+function penalis_theme_enqueue_elementor_compat() {
+	if ( is_front_page() || ! class_exists( '\Elementor\Plugin' ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'penalis-elementor-compat',
+		PENALIS_THEME_URI . 'assets/css/elementor-compat.css',
+		array( 'penalis-components' ),
+		penalis_theme_asset_version( 'assets/css/elementor-compat.css' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'penalis_theme_enqueue_elementor_compat', 999 );
