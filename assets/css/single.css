@@ -208,14 +208,25 @@
 
 /* Author Box */
 .pn-author-box {
-	padding: 24px;
+	padding: 24px 28px;
 	display: flex;
-	align-items: flex-start;
-	gap: 18px;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.pn-author-box-head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
 }
 
 .pn-author-box-avatar {
 	flex-shrink: 0;
+}
+
+.pn-author-box-identity {
+	min-width: 0;
+	flex: 1 1 auto;
 }
 
 .pn-avatar-img {
@@ -224,17 +235,18 @@
 }
 
 .pn-author-box-kicker {
-	font-size: 0.75rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	color: var(--pn-accent);
-	margin-bottom: 4px;
+	font-size: 0.8rem;
+	font-weight: 500;
+	line-height: 1.3;
+	color: var(--pn-text-muted);
+	margin-bottom: 3px;
 }
 
 .pn-author-box-name {
-	margin: 0 0 8px;
-	font-size: 1.05rem;
+	margin: 0;
+	font-size: 1.08rem;
+	font-weight: 700;
+	line-height: 1.35;
 }
 
 .pn-author-box-name a:hover {
@@ -243,8 +255,8 @@
 
 .pn-author-box-bio {
 	margin: 0;
-	font-size: 0.9rem;
-	line-height: 1.6;
+	font-size: 0.935rem;
+	line-height: 1.65;
 	color: var(--pn-text-muted);
 }
 
@@ -404,8 +416,7 @@
 	}
 
 	.pn-author-box {
-		flex-direction: column;
-		gap: 12px;
+		gap: 14px;
 	}
 
 	.pn-comment-list .children {
