@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Penalis Theme — About Page Template (`template-about.php`)
+   ========================================================================== */
+
+.pn-about-container {
+	max-width: 960px;
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+/* Story / Editorial Narrative Card */
+.pn-about-story {
+	padding: 36px 40px;
+}
+
+.pn-about-story__head {
+	margin-bottom: 22px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--pn-border);
+}
+
+.pn-about-story__title {
+	margin: 0;
+	font-size: clamp(1.6rem, 2.5vw, 2.05rem);
+	font-weight: 800;
+	line-height: 1.24;
+	letter-spacing: -0.02em;
+	color: var(--pn-text-strong);
+}
+
+.pn-about-prose {
+	font-size: 1rem;
+	line-height: 1.8;
+	color: var(--pn-text);
+}
+
+.pn-about-prose p:last-child {
+	margin-bottom: 0;
+}
+
+/* Unified Team Card */
+.pn-about-team {
+	padding: 36px 40px;
+}
+
+.pn-about-team__head {
+	margin-bottom: 28px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--pn-border);
+}
+
+.pn-about-team__head .pn-section-title {
+	font-size: 1.25rem;
+}
+
+.pn-about-team__sub {
+	margin: 6px 0 0 12px;
+	font-size: 0.9rem;
+	color: var(--pn-text-muted);
+}
+
+/* Grids inside the unified card */
+.pn-team-grid {
+	display: grid;
+	gap: 12px;
+}
+
+.pn-team-grid--featured {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	max-width: 560px;
+	margin-inline: auto;
+}
+
+.pn-team-grid--members {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pn-team-divider {
+	border: 0;
+	border-top: 1px solid var(--pn-border);
+	margin: 22px 0;
+}
+
+/* Borderless Portrait Member Item */
+.pn-team-member {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: 18px 14px;
+	border-radius: var(--pn-radius);
+	transition: background-color var(--pn-transition), transform var(--pn-transition);
+}
+
+.pn-team-member:hover {
+	background-color: var(--pn-surface-alt);
+}
+
+.pn-team-member__avatar {
+	display: block;
+	margin-bottom: 12px;
+	border-radius: 50%;
+	overflow: hidden;
+	border: 2px solid var(--pn-border);
+	transition: border-color var(--pn-transition), transform var(--pn-transition);
+}
+
+.pn-team-member:hover .pn-team-member__avatar {
+	border-color: var(--pn-accent-border);
+	transform: translateY(-2px);
+}
+
+.pn-team-member__avatar-img {
+	width: 78px;
+	height: 78px;
+	border-radius: 50%;
+	object-fit: cover;
+	display: block;
+}
+
+.pn-team-member--featured .pn-team-member__avatar-img {
+	width: 88px;
+	height: 88px;
+}
+
+.pn-team-member__role {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 10px;
+	margin-bottom: 6px;
+	border-radius: 999px;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.5;
+}
+
+.pn-team-member__role--featured {
+	background-color: var(--pn-accent-soft);
+	color: var(--pn-accent);
+}
+
+.pn-team-member__role--member {
+	background-color: var(--pn-teal-soft);
+	color: var(--pn-teal);
+}
+
+.pn-team-member__name {
+	font-size: 0.98rem;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--pn-text-strong);
+	transition: color var(--pn-transition);
+}
+
+.pn-team-member--featured .pn-team-member__name {
+	font-size: 1.05rem;
+}
+
+.pn-team-member:hover .pn-team-member__name {
+	color: var(--pn-accent);
+}
+
+.pn-team-member__division {
+	margin-top: 3px;
+	font-size: 0.83rem;
+	line-height: 1.4;
+	color: var(--pn-text-muted);
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+	.pn-about-container {
+		gap: 20px;
+	}
+
+	.pn-about-story,
+	.pn-about-team {
+		padding: 24px 20px;
+	}
+
+	.pn-about-team__head {
+		margin-bottom: 20px;
+	}
+
+	.pn-team-grid--featured,
+	.pn-team-grid--members {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.pn-team-divider {
+		margin: 16px 0;
+	}
+
+	.pn-team-member {
+		padding: 14px 8px;
+	}
+
+	.pn-team-member__avatar-img,
+	.pn-team-member--featured .pn-team-member__avatar-img {
+		width: 72px;
+		height: 72px;
+	}
+
+	.pn-team-member__name,
+	.pn-team-member--featured .pn-team-member__name {
+		font-size: 0.92rem;
+	}
+
+	.pn-team-member__division {
+		font-size: 0.8rem;
+	}
+}

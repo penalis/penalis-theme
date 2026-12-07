@@ -27,9 +27,13 @@ function penalis_theme_opt( $key ) {
 		'footer_subcopy'     => 'All Rights Reserved',
 		'show_footer_badges' => true,
 		'podcast_heading'    => 'Penalis Podcast',
-		'podcast_title'      => 'Dua Generasi, Satu Resah Perihal Puisi dan Kehidupan',
-		'podcast_youtube_id' => 'QcDiz_VK2gA',
-		'podcast_duration'   => '53:12',
+		'podcast_title'                   => 'Dua Generasi, Satu Resah Perihal Puisi dan Kehidupan',
+		'podcast_youtube_id'              => 'QcDiz_VK2gA',
+		'podcast_duration'                => '53:12',
+		'about_team_heading'              => 'Tim Penalis',
+		'about_team_subtitle'             => 'Para penggerak di balik ruang karya tulis, kurasi, program, dan komunitas Penalis.',
+		'about_team_entries'              => "jaxson | Founder | CEO\nerland | Co-Founder | Technology\nbaharian | Senator | Partnership\namirolisa | Senator | Editorial\nrochristagustina | Senator | Media\nmiroliaa | Senator | Program\nio | Senator | Community\npratama | Senator | Community\nkarnawijayendra1 | Senator | Community\nrevan-ramiro | Senator | Community\nadi | Senator | Community",
+		'about_include_unlisted_senators' => true,
 	);
 
 	$default = array_key_exists( $key, $defaults ) ? $defaults[ $key ] : '';
@@ -160,6 +164,76 @@ function penalis_theme_customize_register( $wp_customize ) {
 			'description' => __( 'Kosongkan untuk menonaktifkan Google Analytics.', 'penalis-theme' ),
 			'section'     => 'penalis_analytics_section',
 			'type'        => 'text',
+		)
+	);
+
+	// Section: About Page Team.
+	$wp_customize->add_section(
+		'penalis_about_team_section',
+		array(
+			'title'       => __( 'Halaman Tentang: Tim Penalis', 'penalis-theme' ),
+			'description' => __( 'Atur susunan tim untuk halaman yang memakai template "Tentang Penalis". Foto, nama, dan tautan profil diambil otomatis dari akun penulis.', 'penalis-theme' ),
+			'panel'       => 'penalis_theme_panel',
+		)
+	);
+
+	$about_text_fields = array(
+		'about_team_heading'  => array( 'Judul Seksi Tim', 'text', 'sanitize_text_field' ),
+		'about_team_subtitle' => array( 'Subjudul Seksi (opsional)', 'text', 'sanitize_text_field' ),
+	);
+
+	foreach ( $about_text_fields as $key => $meta ) {
+		$wp_customize->add_setting(
+			'penalis_' . $key,
+			array(
+				'default'           => penalis_theme_opt( $key ),
+				'sanitize_callback' => $meta[2],
+			)
+		);
+		$wp_customize->add_control(
+			'penalis_' . $key,
+			array(
+				'label'   => $meta[0],
+				'section' => 'penalis_about_team_section',
+				'type'    => $meta[1],
+			)
+		);
+	}
+
+	$wp_customize->add_setting(
+		'penalis_about_team_entries',
+		array(
+			'default'           => penalis_theme_opt( 'about_team_entries' ),
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$wp_customize->add_control(
+		'penalis_about_team_entries',
+		array(
+			'label'       => __( 'Daftar Anggota Tim', 'penalis-theme' ),
+			'description' => __( 'Satu baris per orang dengan format: username | Peran | Divisi. Peran yang mengandung "Founder" otomatis ditempatkan di baris teratas.', 'penalis-theme' ),
+			'section'     => 'penalis_about_team_section',
+			'type'        => 'textarea',
+			'input_attrs' => array(
+				'rows'  => 12,
+				'style' => 'font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5;',
+			),
+		)
+	);
+
+	$wp_customize->add_setting(
+		'penalis_about_include_unlisted_senators',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'rest_sanitize_boolean',
+		)
+	);
+	$wp_customize->add_control(
+		'penalis_about_include_unlisted_senators',
+		array(
+			'label'   => __( 'Otomatis tampilkan Senator lain yang belum ditulis di daftar', 'penalis-theme' ),
+			'section' => 'penalis_about_team_section',
+			'type'    => 'checkbox',
 		)
 	);
 }

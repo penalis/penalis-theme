@@ -98,6 +98,15 @@ function penalis_theme_enqueue_assets() {
 		);
 	}
 
+	if ( is_page_template( 'template-about.php' ) ) {
+		wp_enqueue_style(
+			'penalis-about',
+			PENALIS_THEME_URI . 'assets/css/about.css',
+			array( 'penalis-single' ),
+			penalis_theme_asset_version( 'assets/css/about.css' )
+		);
+	}
+
 	// Single vanilla JS file (deferred).
 	wp_enqueue_script(
 		'penalis-theme',
@@ -123,7 +132,7 @@ add_action( 'wp_enqueue_scripts', 'penalis_theme_enqueue_assets', 20 );
  * @return void
  */
 function penalis_theme_enqueue_elementor_compat() {
-	if ( is_front_page() || ! class_exists( '\Elementor\Plugin' ) ) {
+	if ( is_front_page() || is_page_template( 'template-about.php' ) || ! class_exists( '\Elementor\Plugin' ) ) {
 		return;
 	}
 

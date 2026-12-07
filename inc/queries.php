@@ -285,3 +285,111 @@ function penalis_theme_community_url( $key ) {
 			return home_url( '/dashboard/' );
 	}
 }
+
+/**
+ * Normalize a single WP_User into a compact About-page team member array.
+ *
+ * @param WP_User $user     WordPress user object.
+ * @param string  $role     Role label (e.g. 'Founder', 'Co-Founder', 'Senator').
+ * @param string  $division Optional division label (e.g. 'CEO', 'Technology', 'Editorial').
+ * @return array<string,mixed>
+ */
+function penalis_theme_build_about_member( WP_User $user, $role, $division = '' ) {
+	$uid         = (int) $user->ID;
+	$clean_role  = '' !== trim( (string) $role ) ? trim( (string) $role ) : __( 'Senator', 'penalis-theme' );
+	$is_featured = false !== stripos( $clean_role, 'founder' );
+
+	return array(
+		'id'           => $uid,
+		'display_name' => (string) $user->display_name,
+		'username'     => (string) $user->user_nicename,
+		'role'         => $clean_role,
+		'division'     => trim( (string) $division ),
+		'is_featured'  => $is_featured,
+		'author_url'   => get_author_posts_url( $uid, $user->user_nicename ),
+	);
+}
+
+/**
+ * Resolve top-row founders and senator members for the About page template.
+ *
+ * Parses `penalis_about_team_entries` from Customizer (`username | Role | Division`),
+ * hydrates live user profiles from WordPress, and optionally appends any remaining
+ * Senator users (`_penalis_is_senator = 1`) not yet listed manually.
+ *
+ * @return array{featured: array<int,array<string,mixed>>, members: array<int,array<string,mixed>>}
+ */
+function penalis_theme_get_about_team() {
+	$raw_entries      = (string) penalis_theme_opt( 'about_team_entries' );
+	$include_unlisted = (bool) penalis_theme_opt( 'about_include_unlisted_senators' );
+	$lines            = preg_split( '/\r\n|\r|\n/', $raw_entries );
+	$seen_ids         = array();
+	$result           = array(
+		'featured' => array(),
+		'members'  => array(),
+	);
+
+	if ( is_array( $lines ) ) {
+		foreach ( $lines as $line ) {
+			$line = trim( (string) $line );
+			if ( '' === $line || 0 === strpos( $line, '#' ) ) {
+				continue;
+			}
+
+			$parts  = array_map( 'trim', explode( '|', $line ) );
+			$handle = isset( $parts[0] ) ? ltrim( $parts[0], '@' ) : '';
+			if ( '' === $handle ) {
+				continue;
+			}
+
+			$user = get_user_by( 'slug', $handle );
+			if ( ! $user instanceof WP_User ) {
+				$user = get_user_by( 'login', $handle );
+			}
+			if ( ! $user instanceof WP_User ) {
+				continue;
+			}
+
+			$uid = (int) $user->ID;
+			if ( isset( $seen_ids[ $uid ] ) ) {
+				continue;
+			}
+
+			$role            = isset( $parts[1] ) && '' !== $parts[1] ? $parts[1] : __( 'Senator', 'penalis-theme' );
+			$division        = isset( $parts[2] ) ? $parts[2] : '';
+			$member          = penalis_theme_build_about_member( $user, $role, $division );
+			$seen_ids[ $uid ] = true;
+
+			if ( $member['is_featured'] ) {
+				$result['featured'][] = $member;
+			} else {
+				$result['members'][] = $member;
+			}
+		}
+	}
+
+	if ( $include_unlisted ) {
+		$unlisted_users = get_users(
+			array(
+				'meta_key'   => '_penalis_is_senator',
+				'meta_value' => '1',
+				'orderby'    => 'display_name',
+				'order'      => 'ASC',
+			)
+		);
+
+		foreach ( $unlisted_users as $senator_user ) {
+			if ( ! $senator_user instanceof WP_User ) {
+				continue;
+			}
+			$uid = (int) $senator_user->ID;
+			if ( isset( $seen_ids[ $uid ] ) ) {
+				continue;
+			}
+			$seen_ids[ $uid ]    = true;
+			$result['members'][] = penalis_theme_build_about_member( $senator_user, __( 'Senator', 'penalis-theme' ), '' );
+		}
+	}
+
+	return $result;
+}

@@ -66,15 +66,16 @@ function penalis_theme_is_elementor_page( $post_id = null ) {
 }
 
 /**
- * Skip loading unused Elementor frontend assets on the native PHP Homepage.
+ * Skip loading unused Elementor frontend assets on native PHP theme templates
+ * (Homepage and dedicated About page template).
  *
- * Page #1988 may retain legacy `_elementor_edit_mode` metadata as backup while
- * `front-page.php` renders 100% natively without invoking Elementor widgets.
+ * Pages migrated off Elementor may retain legacy `_elementor_data` metadata as
+ * backup while rendering 100% natively without invoking Elementor widgets.
  *
  * @return void
  */
 function penalis_theme_dequeue_elementor_on_front_page() {
-	if ( ! is_front_page() || is_admin() ) {
+	if ( ( ! is_front_page() && ! is_page_template( 'template-about.php' ) ) || is_admin() ) {
 		return;
 	}
 
