@@ -21,6 +21,7 @@ $penalis_theme_includes = array(
 	'inc/queries.php',
 	'inc/template-tags.php',
 	'inc/comments-helper.php',
+	'inc/contact-form.php',
 	'inc/elementor-compat.php',
 	'inc/site-utilities.php',
 );

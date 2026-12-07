@@ -22,6 +22,7 @@ function penalis_theme_opt( $key ) {
 		'ga4_measurement_id' => 'G-GZCZ2HDCER',
 		'footer_about'       => 'Platform pegiat literasi yang membawa semangat kebermanfaatan dengan memberi inspirasi dan gagasan melalui karya tulis yang dirayakan.',
 		'footer_phone'       => '+62 897-7797-650',
+		'footer_instagram'   => 'penaliscom',
 		'footer_email'       => 'admin@penalis.com',
 		'footer_copyright'   => 'Copyright © 2021-{year} Penalis Komunitas Seni',
 		'footer_subcopy'     => 'All Rights Reserved',
@@ -102,6 +103,7 @@ function penalis_theme_customize_register( $wp_customize ) {
 	$footer_fields = array(
 		'footer_about'     => array( 'Deskripsi Singkat Penalis', 'textarea', 'sanitize_textarea_field' ),
 		'footer_phone'     => array( 'Nomor Telepon / WhatsApp', 'text', 'sanitize_text_field' ),
+		'footer_instagram' => array( 'Username Instagram (tanpa @)', 'text', 'sanitize_text_field' ),
 		'footer_email'     => array( 'Email Redaksi', 'email', 'sanitize_email' ),
 		'footer_copyright' => array( 'Teks Copyright (gunakan {year})', 'text', 'sanitize_text_field' ),
 		'footer_subcopy'   => array( 'Baris Kedua Copyright', 'text', 'sanitize_text_field' ),

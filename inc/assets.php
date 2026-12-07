@@ -107,6 +107,39 @@ function penalis_theme_enqueue_assets() {
 		);
 	}
 
+	if ( is_page_template( 'template-contact.php' ) ) {
+		wp_enqueue_style(
+			'penalis-contact',
+			PENALIS_THEME_URI . 'assets/css/contact.css',
+			array( 'penalis-single' ),
+			penalis_theme_asset_version( 'assets/css/contact.css' )
+		);
+
+		wp_enqueue_script(
+			'penalis-contact',
+			PENALIS_THEME_URI . 'assets/js/contact.js',
+			array(),
+			penalis_theme_asset_version( 'assets/js/contact.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+
+		$contact_cfg = function_exists( 'penalis_theme_contact_config' ) ? penalis_theme_contact_config() : array();
+		wp_localize_script(
+			'penalis-contact',
+			'penalisContactConfig',
+			array(
+				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+				'maxFiles'     => isset( $contact_cfg['max_files'] ) ? (int) $contact_cfg['max_files'] : 3,
+				'maxFileSize'  => isset( $contact_cfg['max_file_size'] ) ? (int) $contact_cfg['max_file_size'] : 5 * 1024 * 1024,
+				'maxTotalSize' => isset( $contact_cfg['max_total_size'] ) ? (int) $contact_cfg['max_total_size'] : 10 * 1024 * 1024,
+				'allowedExts'  => isset( $contact_cfg['allowed_exts'] ) ? (array) $contact_cfg['allowed_exts'] : array(),
+			)
+		);
+	}
+
 	// Single vanilla JS file (deferred).
 	wp_enqueue_script(
 		'penalis-theme',
@@ -132,7 +165,7 @@ add_action( 'wp_enqueue_scripts', 'penalis_theme_enqueue_assets', 20 );
  * @return void
  */
 function penalis_theme_enqueue_elementor_compat() {
-	if ( is_front_page() || is_page_template( 'template-about.php' ) || ! class_exists( '\Elementor\Plugin' ) ) {
+	if ( is_front_page() || is_page_template( array( 'template-about.php', 'template-contact.php' ) ) || ! class_exists( '\Elementor\Plugin' ) ) {
 		return;
 	}
 

@@ -67,7 +67,7 @@ function penalis_theme_is_elementor_page( $post_id = null ) {
 
 /**
  * Skip loading unused Elementor frontend assets on native PHP theme templates
- * (Homepage and dedicated About page template).
+ * (Homepage, About, and Contact page templates).
  *
  * Pages migrated off Elementor may retain legacy `_elementor_data` metadata as
  * backup while rendering 100% natively without invoking Elementor widgets.
@@ -75,7 +75,7 @@ function penalis_theme_is_elementor_page( $post_id = null ) {
  * @return void
  */
 function penalis_theme_dequeue_elementor_on_front_page() {
-	if ( ( ! is_front_page() && ! is_page_template( 'template-about.php' ) ) || is_admin() ) {
+	if ( ( ! is_front_page() && ! is_page_template( array( 'template-about.php', 'template-contact.php' ) ) ) || is_admin() ) {
 		return;
 	}
 
