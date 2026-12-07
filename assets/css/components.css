@@ -115,13 +115,14 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 10px;
+	gap: 4px 6px;
 	font-size: 0.79rem;
 	color: var(--pn-text-muted);
 }
 
 .pn-meta-sep {
-	opacity: 0.55;
+	opacity: 0.65;
+	line-height: 1;
 }
 
 .pn-meta-item {
@@ -132,7 +133,7 @@
 
 .pn-meta-author a {
 	font-weight: 600;
-	color: var(--pn-text);
+	color: var(--pn-text-muted);
 }
 
 .pn-meta-author a:hover {

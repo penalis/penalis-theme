@@ -241,10 +241,14 @@ function penalis_theme_post_meta( array $args = array() ) {
 	if ( $opts['views'] ) {
 		$views   = penalis_theme_get_post_views( $post_id );
 		$items[] = sprintf(
-			'<span class="pn-meta-item pn-meta-views" title="%1$s">%2$s<span>%3$s</span></span>',
-			esc_attr( number_format_i18n( $views ) . ' kali dibaca' ),
-			penalis_theme_icon( 'eye', 13 ),
-			esc_html( number_format_i18n( $views ) )
+			'<span class="pn-meta-item pn-meta-views">%s</span>',
+			esc_html(
+				sprintf(
+					/* translators: %s: formatted view count */
+					__( '%s Views', 'penalis-theme' ),
+					number_format_i18n( $views )
+				)
+			)
 		);
 	}
 
@@ -253,7 +257,7 @@ function penalis_theme_post_meta( array $args = array() ) {
 	}
 
 	$classes = trim( 'pn-post-meta ' . $opts['class'] );
-	echo '<div class="' . esc_attr( $classes ) . '">' . implode( '<span class="pn-meta-sep" aria-hidden="true">·</span>', $items ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<div class="' . esc_attr( $classes ) . '">' . implode( '<span class="pn-meta-sep" aria-hidden="true">&bull;</span>', $items ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
 /**

@@ -44,7 +44,7 @@ $penalis_lead  = array_shift( $penalis_posts );
 						'avatar' => true,
 						'author' => true,
 						'date'   => true,
-						'views'  => true,
+						'views'  => false,
 					)
 				);
 				?>
@@ -82,8 +82,8 @@ $penalis_lead  = array_shift( $penalis_posts );
 							penalis_theme_post_meta(
 								array(
 									'author' => true,
-									'date'   => false,
-									'views'  => true,
+									'date'   => true,
+									'views'  => false,
 								)
 							);
 							?>
