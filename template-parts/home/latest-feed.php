@@ -20,9 +20,9 @@ $penalis_cats    = get_categories(
 	)
 );
 ?>
-<section class="pn-home-feed pn-card" aria-label="<?php esc_attr_e( 'Tulisan Terbaru', 'penalis-theme' ); ?>">
+<section class="pn-home-feed pn-card" aria-label="<?php esc_attr_e( 'Jelajahi Karya', 'penalis-theme' ); ?>">
 	<div class="pn-feed-head">
-		<h2 class="pn-section-title"><?php esc_html_e( 'Tulisan Terbaru', 'penalis-theme' ); ?></h2>
+		<h2 class="pn-section-title"><?php esc_html_e( 'Jelajahi Karya', 'penalis-theme' ); ?></h2>
 
 		<?php if ( ! empty( $penalis_cats ) ) : ?>
 			<nav class="pn-cat-bar" aria-label="<?php esc_attr_e( 'Jelajahi kategori', 'penalis-theme' ); ?>">

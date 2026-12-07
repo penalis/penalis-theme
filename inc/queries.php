@@ -24,12 +24,12 @@ function penalis_theme_current_paged() {
 }
 
 /**
- * Fetch the 5 latest published posts for the Homepage asymmetric hero (1 lead + 4 picks).
+ * Fetch the 6 latest published posts for the Homepage asymmetric hero (1 lead + 5 picks).
  *
- * @param int $count Total hero posts (default 5: 1 lead + 4 sidebar picks).
+ * @param int $count Total hero posts (default 6: 1 lead + 5 sidebar picks).
  * @return WP_Query
  */
-function penalis_theme_query_home_hero( $count = 5 ) {
+function penalis_theme_query_home_hero( $count = 6 ) {
 	return new WP_Query(
 		array(
 			'post_type'           => 'post',

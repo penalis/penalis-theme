@@ -2,7 +2,7 @@
 /**
  * Static Front Page — Konsep 1: Editorial Magazine Modern.
  *
- * 1. Asymmetric 60/40 Hero (1 Lead Utama + 4 Pilihan Redaksi)
+ * 1. Asymmetric 60/40 Hero (1 Lead Utama + 5 Karya Terbaru)
  * 2. Live #KalimatHariIni strip (conditional, from penalis-platform)
  * 3. Open Penalis Event banner (conditional, from penalis-event)
  * 4. 65/35 Split: Latest Feed with category bar + Sticky Editorial Sidebar
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $penalis_is_first_page = 1 === penalis_theme_current_paged();
-$penalis_hero_query    = $penalis_is_first_page ? penalis_theme_query_home_hero( 5 ) : null;
+$penalis_hero_query    = $penalis_is_first_page ? penalis_theme_query_home_hero( 6 ) : null;
 $penalis_hero_ids      = ( $penalis_hero_query instanceof WP_Query && ! empty( $penalis_hero_query->posts ) )
 	? wp_list_pluck( $penalis_hero_query->posts, 'ID' )
 	: array();

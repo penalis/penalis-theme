@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage Section 1: Asymmetric 60/40 Editorial Hero (1 Lead + 4 Pilihan Redaksi).
+ * Homepage Section 1: Asymmetric 60/40 Editorial Hero (1 Lead + 5 Karya Terbaru).
  *
  * @package Penalis_Theme
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $penalis_hero = isset( $args['query'] ) && $args['query'] instanceof WP_Query
 	? $args['query']
-	: penalis_theme_query_home_hero( 5 );
+	: penalis_theme_query_home_hero( 6 );
 
 if ( ! $penalis_hero->have_posts() ) {
 	return;
@@ -20,7 +20,7 @@ if ( ! $penalis_hero->have_posts() ) {
 $penalis_posts = $penalis_hero->posts;
 $penalis_lead  = array_shift( $penalis_posts );
 ?>
-<section class="pn-mag-hero" aria-label="<?php esc_attr_e( 'Sorotan Utama dan Pilihan Redaksi', 'penalis-theme' ); ?>">
+<section class="pn-mag-hero" aria-label="<?php esc_attr_e( 'Karya Terbaru', 'penalis-theme' ); ?>">
 	<?php if ( $penalis_lead instanceof WP_Post ) : ?>
 		<?php
 		global $post;
@@ -30,7 +30,6 @@ $penalis_lead  = array_shift( $penalis_posts );
 		<article <?php post_class( 'pn-mag-lead pn-card' ); ?>>
 			<a class="pn-mag-lead__media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
 				<?php penalis_theme_card_thumbnail( 'large' ); ?>
-				<span class="pn-mag-lead__badge"><?php esc_html_e( 'Sorotan Utama', 'penalis-theme' ); ?></span>
 			</a>
 
 			<div class="pn-mag-lead__body">
@@ -56,8 +55,7 @@ $penalis_lead  = array_shift( $penalis_posts );
 	<?php if ( ! empty( $penalis_posts ) ) : ?>
 		<div class="pn-mag-picks pn-card">
 			<div class="pn-section-head">
-				<h2 class="pn-section-title"><?php esc_html_e( 'Pilihan Redaksi', 'penalis-theme' ); ?></h2>
-				<span class="pn-section-kicker"><?php esc_html_e( 'Sastra & Opini', 'penalis-theme' ); ?></span>
+				<h2 class="pn-section-title"><?php esc_html_e( 'Karya Terbaru', 'penalis-theme' ); ?></h2>
 			</div>
 
 			<div class="pn-mag-picks__list">
