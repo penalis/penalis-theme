@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Penalis Theme — Elementor & Elementor Pro Coexistence Styles
+   Keeps pure-Elementor pages (Tentang, Kontak Kami, Submit Karya Tulis,
+   Join Komunitas) and Pro templates (404, Single Page) crisp in both modes.
+   ========================================================================== */
+
+.pn-elementor-page {
+	width: 100%;
+}
+
+/* Harmonize Elementor typography with Plus Jakarta Sans */
+.elementor-kit-6,
+.elementor-kit-1934,
+.elementor-widget-heading .elementor-heading-title,
+.elementor-widget-text-editor,
+.elementor-widget-icon-list .elementor-icon-list-text {
+	font-family: var(--pn-font-sans);
+}
+
+/* Graceful Dark Mode support for Elementor-authored pages */
+html[data-theme="dark"] .elementor-section,
+html[data-theme="dark"] .e-con {
+	color: var(--pn-text);
+}
+
+html[data-theme="dark"] .elementor-widget-heading .elementor-heading-title,
+html[data-theme="dark"] .elementor-widget-theme-post-title .elementor-heading-title {
+	color: var(--pn-text-strong);
+}
+
+html[data-theme="dark"] .elementor-widget-text-editor,
+html[data-theme="dark"] .elementor-widget-theme-post-content,
+html[data-theme="dark"] .elementor-widget-icon-list .elementor-icon-list-text {
+	color: var(--pn-text);
+}
+
+html[data-theme="dark"] .elementor-field-group .elementor-field {
+	background-color: var(--pn-surface);
+	border-color: var(--pn-border-strong);
+	color: var(--pn-text-strong);
+}
+
+html[data-theme="dark"] .elementor-field-group label {
+	color: var(--pn-text-strong);
+}
+
+html[data-theme="dark"] .elementor-divider-separator {
+	border-color: var(--pn-border-strong);
+}
