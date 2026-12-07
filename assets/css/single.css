@@ -384,6 +384,12 @@
 
 .comment-form-cookies-consent input {
 	margin-top: 4px;
+	accent-color: var(--pn-accent);
+	cursor: pointer;
+}
+
+.comment-form-cookies-consent label {
+	cursor: pointer;
 }
 
 .comment-form .form-submit {

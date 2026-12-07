@@ -32,6 +32,7 @@ function penalis_theme_remove_comment_url_field( $fields ) {
 	return $fields;
 }
 add_filter( 'comment_form_default_fields', 'penalis_theme_remove_comment_url_field' );
+add_filter( 'comment_form_fields', 'penalis_theme_remove_comment_url_field', 20 );
 
 /**
  * Custom callback for rendering individual comments.

@@ -75,6 +75,15 @@ if ( post_password_required() || ( ! have_comments() && ! comments_open() ) ) {
 		),
 	);
 
+	if ( has_action( 'set_comment_cookies', 'wp_set_comment_cookies' ) && get_option( 'show_comments_cookies_opt_in' ) ) {
+		$penalis_consent           = empty( $penalis_commenter['comment_author_email'] ) ? '' : ' checked="checked"';
+		$penalis_fields['cookies'] = sprintf(
+			'<p class="comment-form-cookies-consent"><input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes"%1$s /><label for="wp-comment-cookies-consent">%2$s</label></p>',
+			$penalis_consent,
+			esc_html__( 'Simpan nama dan email saya di browser ini untuk komentar berikutnya.', 'penalis-theme' )
+		);
+	}
+
 	comment_form(
 		array(
 			'title_reply_before'   => '<h3 id="reply-title" class="pn-comment-reply-title">',

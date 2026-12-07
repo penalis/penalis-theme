@@ -951,12 +951,18 @@ html[data-theme="dark"] .pn-contrib-rank--first {
 	align-items: center;
 	justify-content: center;
 	padding: 10px 18px;
+	border: 0;
 	border-radius: var(--pn-radius-sm);
 	background-color: var(--pn-accent);
 	color: var(--pn-accent-contrast);
 	font-size: 0.875rem;
 	font-weight: 700;
+	line-height: 1.4;
 	white-space: nowrap;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+	transition: background-color var(--pn-transition), color var(--pn-transition);
 }
 
 .pn-search-submit:hover,
