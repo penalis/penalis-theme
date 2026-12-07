@@ -10,7 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <header id="masthead" class="pn-header" role="banner">
-	<div class="pn-container pn-header-inner">
+	<div class="pn-container">
+		<div class="pn-header-inner pn-card">
 		<div class="pn-header-left">
 			<button
 				type="button"
@@ -70,6 +71,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="pn-header-date">
 				<span><?php echo esc_html( penalis_theme_current_date_id() ); ?></span>
 			</div>
+		</div>
 		</div>
 	</div>
 </header>

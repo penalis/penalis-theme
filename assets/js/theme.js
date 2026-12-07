@@ -77,6 +77,7 @@
 		if (!drawer) return;
 		if (open) {
 			drawer.hidden = false;
+			drawer.inert = false;
 			drawer.setAttribute('aria-hidden', 'false');
 			document.body.classList.add('pn-no-scroll');
 			if (drawerOpenBtn) drawerOpenBtn.setAttribute('aria-expanded', 'true');
@@ -84,8 +85,16 @@
 				drawer.classList.add('is-open');
 			});
 		} else {
+			if (drawer.contains(document.activeElement)) {
+				if (drawerOpenBtn && drawerOpenBtn.offsetParent !== null) {
+					drawerOpenBtn.focus();
+				} else if (document.activeElement && typeof document.activeElement.blur === 'function') {
+					document.activeElement.blur();
+				}
+			}
 			drawer.classList.remove('is-open');
 			drawer.setAttribute('aria-hidden', 'true');
+			drawer.inert = true;
 			document.body.classList.remove('pn-no-scroll');
 			if (drawerOpenBtn) drawerOpenBtn.setAttribute('aria-expanded', 'false');
 			setTimeout(function () {
@@ -148,6 +157,7 @@
 		if (!searchModal) return;
 		if (open) {
 			searchModal.hidden = false;
+			searchModal.inert = false;
 			searchModal.setAttribute('aria-hidden', 'false');
 			document.body.classList.add('pn-no-scroll');
 			if (searchOpenBtn) searchOpenBtn.setAttribute('aria-expanded', 'true');
@@ -157,12 +167,19 @@
 				if (input) input.focus();
 			});
 		} else {
+			if (searchModal.contains(document.activeElement)) {
+				if (searchOpenBtn && searchOpenBtn.offsetParent !== null) {
+					searchOpenBtn.focus();
+				} else if (document.activeElement && typeof document.activeElement.blur === 'function') {
+					document.activeElement.blur();
+				}
+			}
 			searchModal.classList.remove('is-open');
 			searchModal.setAttribute('aria-hidden', 'true');
+			searchModal.inert = true;
 			document.body.classList.remove('pn-no-scroll');
 			if (searchOpenBtn) {
 				searchOpenBtn.setAttribute('aria-expanded', 'false');
-				searchOpenBtn.focus();
 			}
 			setTimeout(function () {
 				if (!searchModal.classList.contains('is-open')) {
