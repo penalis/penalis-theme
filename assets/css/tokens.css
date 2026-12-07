@@ -11,7 +11,11 @@
 	--pn-accent-hover: #6d28d9;
 	--pn-accent-contrast: #ffffff;
 	--pn-accent-soft: rgba(124, 58, 237, 0.10);
+	--pn-accent-border: rgba(124, 58, 237, 0.24);
 	--pn-teal: #0f766e;
+	--pn-teal-soft: rgba(15, 118, 110, 0.10);
+	--pn-event-banner-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.07) 0%, #ffffff 58%, rgba(15, 118, 110, 0.06) 100%);
+	--pn-cta-bg: linear-gradient(135deg, #f5f0ff 0%, #ffffff 72%);
 
 	/* Light Surfaces & Text */
 	--pn-bg: #f7f9f8;
@@ -48,6 +52,11 @@ html[data-theme="dark"] {
 	--pn-accent-hover: #b388ff;
 	--pn-accent-contrast: #0f0d15;
 	--pn-accent-soft: rgba(159, 103, 255, 0.16);
+	--pn-accent-border: rgba(167, 139, 250, 0.34);
+	--pn-teal: #5eead4;
+	--pn-teal-soft: rgba(20, 184, 166, 0.16);
+	--pn-event-banner-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.20) 0%, #1a1c21 58%, rgba(20, 184, 166, 0.13) 100%);
+	--pn-cta-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, #1a1c21 75%);
 
 	--pn-bg: #121316;
 	--pn-surface: #1a1c21;

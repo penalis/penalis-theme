@@ -1,9 +1,13 @@
 <?php
 /**
- * Static Front Page (Homepage) replicating the exact Penalis editorial layout:
- * Row 1: 4 popular posts strip (ordered by Penalis_Views)
- * Row 2: 3x2 Sastra hero cards
- * Row 3: 2-column grid (Left: 8 latest posts + Penalis Podcast | Right: 4 category blocks + 6 categories)
+ * Static Front Page — Konsep 1: Editorial Magazine Modern.
+ *
+ * 1. Asymmetric 60/40 Hero (1 Lead Utama + 4 Pilihan Redaksi)
+ * 2. Live #KalimatHariIni strip (conditional, from penalis-platform)
+ * 3. Open Penalis Event banner (conditional, from penalis-event)
+ * 4. 65/35 Split: Latest Feed with category bar + Sticky Editorial Sidebar
+ *    (01–05 Paling Banyak Dibaca, Penalis Podcast, Ajakan Menulis)
+ * 5. Active Contributors strip
  *
  * @package Penalis_Theme
  */
@@ -15,43 +19,53 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $penalis_is_first_page = 1 === penalis_theme_current_paged();
-$penalis_popular_query = $penalis_is_first_page ? penalis_theme_query_popular_strip( 4 ) : null;
-$penalis_popular_ids   = ( $penalis_popular_query instanceof WP_Query && ! empty( $penalis_popular_query->posts ) )
-	? wp_list_pluck( $penalis_popular_query->posts, 'ID' )
+$penalis_hero_query    = $penalis_is_first_page ? penalis_theme_query_home_hero( 5 ) : null;
+$penalis_hero_ids      = ( $penalis_hero_query instanceof WP_Query && ! empty( $penalis_hero_query->posts ) )
+	? wp_list_pluck( $penalis_hero_query->posts, 'ID' )
 	: array();
 ?>
 <main id="primary" class="pn-main pn-home-page" role="main">
-	<div class="pn-container">
+	<div class="pn-container pn-home-stack">
 		<h1 class="screen-reader-text"><?php bloginfo( 'name' ); ?> — <?php bloginfo( 'description' ); ?></h1>
 
 		<?php if ( $penalis_is_first_page ) : ?>
 			<?php
 			get_template_part(
-				'template-parts/home/top-popular-strip',
+				'template-parts/home/hero-editorial',
 				null,
-				array( 'query' => $penalis_popular_query )
+				array( 'query' => $penalis_hero_query )
 			);
 
-			get_template_part(
-				'template-parts/home/sastra-hero-grid',
-				null,
-				array( 'exclude_ids' => $penalis_popular_ids )
-			);
+			get_template_part( 'template-parts/home/daily-quotes-strip' );
+			get_template_part( 'template-parts/home/open-event-banner' );
 			?>
 		<?php endif; ?>
 
 		<div class="pn-layout-split">
 			<div class="pn-home-primary">
-				<?php get_template_part( 'template-parts/home/latest-feed' ); ?>
 				<?php
-				if ( $penalis_is_first_page ) {
-					get_template_part( 'template-parts/home/podcast-embed' );
-				}
+				get_template_part(
+					'template-parts/home/latest-feed',
+					null,
+					array( 'exclude_ids' => $penalis_is_first_page ? $penalis_hero_ids : array() )
+				);
 				?>
 			</div>
 
-			<?php get_template_part( 'template-parts/home/category-sidebar' ); ?>
+			<aside class="pn-sidebar" aria-label="<?php esc_attr_e( 'Sidebar Editorial Beranda', 'penalis-theme' ); ?>">
+				<div class="pn-sidebar-sticky">
+					<?php
+					get_template_part( 'template-parts/home/popular-ranked' );
+					get_template_part( 'template-parts/home/podcast-embed' );
+					get_template_part( 'template-parts/home/writer-cta' );
+					?>
+				</div>
+			</aside>
 		</div>
+
+		<?php if ( $penalis_is_first_page ) : ?>
+			<?php get_template_part( 'template-parts/home/contributors-strip' ); ?>
+		<?php endif; ?>
 	</div>
 </main>
 <?php

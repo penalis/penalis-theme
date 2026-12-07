@@ -447,7 +447,7 @@ html[data-theme="dark"] .pn-theme-icon-sun {
 	display: grid;
 	grid-template-columns: minmax(0, 1.86fr) minmax(290px, 1fr);
 	gap: 24px;
-	align-items: start;
+	align-items: stretch;
 }
 
 .pn-content-col,
@@ -460,6 +460,7 @@ html[data-theme="dark"] .pn-theme-icon-sun {
 
 .pn-sidebar {
 	min-width: 0;
+	align-self: stretch;
 }
 
 .pn-sidebar-sticky {
