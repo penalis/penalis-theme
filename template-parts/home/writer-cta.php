@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage Sidebar: Editorial Writer CTA Card ("Punya karya untuk dirayakan?").
+ * Homepage Sidebar: Editorial Writer CTA Card.
  *
  * @package Penalis_Theme
  */
@@ -12,10 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 $penalis_editor_url = penalis_theme_community_url( 'editor' );
 $penalis_guide_url  = penalis_theme_community_url( 'guide' );
 ?>
-<section class="pn-writer-cta" aria-label="<?php esc_attr_e( 'Ajakan Menulis di Penalis', 'penalis-theme' ); ?>">
-	<h2 class="pn-writer-cta__title"><?php esc_html_e( 'Punya karya untuk dirayakan?', 'penalis-theme' ); ?></h2>
+<section class="pn-writer-cta" aria-label="<?php esc_attr_e( 'Bergabung dengan Penalis', 'penalis-theme' ); ?>">
+	<h2 class="pn-writer-cta__title"><?php esc_html_e( 'Bergabung dengan Penalis', 'penalis-theme' ); ?></h2>
 	<p class="pn-writer-cta__desc">
-		<?php esc_html_e( 'Kirim puisi, cerpen, esai, atau catatan refleksimu langsung lewat Dashboard Penulis Penalis.', 'penalis-theme' ); ?>
+		<?php esc_html_e( 'Kamu hanya perlu menulis untuk bergabung dengan Komunitas Penalis. Kami percaya semua hal berawal dari memulai. Mulai menulis dan submit karya terbaikmu.', 'penalis-theme' ); ?>
 	</p>
 	<div class="pn-writer-cta__actions">
 		<a class="pn-btn-primary" href="<?php echo esc_url( $penalis_editor_url ); ?>">
