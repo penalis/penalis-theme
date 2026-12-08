@@ -35,9 +35,8 @@ $penalis_count      = count( $penalis_quotes );
 			$q_author   = (string) ( $penalis_q['displayName'] ?? '' );
 			$q_url      = (string) ( $penalis_q['authorUrl'] ?? '' );
 			$q_avatar   = (string) ( $penalis_q['avatarUrl'] ?? '' );
-			$q_created  = (int) ( $penalis_q['createdAt'] ?? 0 );
-			$q_verified = ! empty( $penalis_q['isVerified'] );
-			$q_time     = ( $q_created > 0 && class_exists( 'Penalis_Daily_Quotes' ) && method_exists( 'Penalis_Daily_Quotes', 'format_relative_time' ) )
+			$q_created = (int) ( $penalis_q['createdAt'] ?? 0 );
+			$q_time    = ( $q_created > 0 && class_exists( 'Penalis_Daily_Quotes' ) && method_exists( 'Penalis_Daily_Quotes', 'format_relative_time' ) )
 				? (string) Penalis_Daily_Quotes::format_relative_time( $q_created )
 				: '';
 			?>
@@ -48,14 +47,7 @@ $penalis_count      = count( $penalis_quotes );
 						<?php if ( '' !== $q_avatar ) : ?>
 							<img class="pn-quote-card__avatar" src="<?php echo esc_url( $q_avatar ); ?>" alt="<?php echo esc_attr( $q_author ); ?>" width="26" height="26" loading="lazy">
 						<?php endif; ?>
-						<span class="pn-quote-card__name">
-							<?php echo esc_html( $q_author ); ?>
-							<?php
-							if ( $q_verified && class_exists( 'Penalis_Authors' ) && method_exists( 'Penalis_Authors', 'verified_badge_html' ) ) {
-								echo Penalis_Authors::verified_badge_html( '0.25em' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							}
-							?>
-						</span>
+						<span class="pn-quote-card__name"><?php echo esc_html( $q_author ); ?></span>
 					</a>
 					<?php if ( '' !== $q_time ) : ?>
 						<span class="pn-quote-card__time"><?php echo esc_html( $q_time ); ?></span>

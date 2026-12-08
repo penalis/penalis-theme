@@ -784,24 +784,6 @@ html[data-theme="dark"] .pn-contrib-rank--first {
 	line-height: 1.35;
 }
 
-.pn-contrib-pill {
-	flex-shrink: 0;
-	padding: 4px 10px;
-	border-radius: 999px;
-	background-color: var(--pn-surface-alt);
-	border: 1px solid var(--pn-border);
-	font-size: 0.77rem;
-	font-weight: 600;
-	color: var(--pn-text-muted);
-	white-space: nowrap;
-}
-
-.pn-contrib-row:hover .pn-contrib-pill {
-	border-color: var(--pn-accent-border);
-	background-color: var(--pn-accent-soft);
-	color: var(--pn-accent);
-}
-
 /* ==========================================================================
    Sidebar Small Cards (Single / Archive / Search)
    ========================================================================== */

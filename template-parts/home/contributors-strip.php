@@ -27,7 +27,7 @@ $penalis_has_badge   = class_exists( 'Penalis_Authors' ) && method_exists( 'Pena
 			<p class="pn-section-sub"><?php esc_html_e( 'Berdasarkan jumlah karya terbit', 'penalis-theme' ); ?></p>
 		</div>
 		<a class="pn-section-more" href="<?php echo esc_url( $penalis_authors_url ); ?>">
-			<?php esc_html_e( 'Semua kontributor →', 'penalis-theme' ); ?>
+			<?php esc_html_e( 'Lihat semua →', 'penalis-theme' ); ?>
 		</a>
 	</div>
 
@@ -37,7 +37,6 @@ $penalis_has_badge   = class_exists( 'Penalis_Authors' ) && method_exists( 'Pena
 		foreach ( $penalis_contributors as $penalis_author ) :
 			++$penalis_rank;
 			$a_name     = (string) ( $penalis_author['displayName'] ?? '' );
-			$a_user     = (string) ( $penalis_author['username'] ?? '' );
 			$a_url      = (string) ( $penalis_author['authorUrl'] ?? '' );
 			$a_avatar   = (string) ( $penalis_author['avatarUrl'] ?? '' );
 			$a_count    = (int) ( $penalis_author['postCount'] ?? 0 );
@@ -73,18 +72,15 @@ $penalis_has_badge   = class_exists( 'Penalis_Authors' ) && method_exists( 'Pena
 							}
 							?>
 						</span>
-						<?php if ( '' !== $a_user ) : ?>
-							<span class="pn-contrib-meta">@<?php echo esc_html( $a_user ); ?></span>
-						<?php endif; ?>
-					</span>
-					<span class="pn-contrib-pill">
-						<?php
-						printf(
-							/* translators: %s: published works count */
-							esc_html__( '%s karya', 'penalis-theme' ),
-							esc_html( number_format_i18n( $a_count ) )
-						);
-						?>
+						<span class="pn-contrib-meta">
+							<?php
+							printf(
+								/* translators: %s: published works count */
+								esc_html__( '%s karya', 'penalis-theme' ),
+								esc_html( number_format_i18n( $a_count ) )
+							);
+							?>
+						</span>
 					</span>
 				</a>
 			</li>
