@@ -90,4 +90,4 @@ penalis-theme/
   node --check assets/js/theme.js
   node --check assets/js/contact.js
   ```
-- Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies version alignment, lints PHP & JS, builds a clean `penalis-theme-<version>.zip` (excluding dev files), and creates a GitHub Release.
+- Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies version alignment, lints PHP & JS, builds a clean `penalis-theme-<version>.zip` (excluding dev files), creates a GitHub Release, and atomically deploys to the production VPS (`/var/www/penalis/releases/penalis-theme/current`) with `penalis-post-deploy`, live HTTP smoke checks (`/`, `/tentang/`, `/kontak/`), and automatic rollback on failure.
