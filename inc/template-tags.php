@@ -41,8 +41,10 @@ function penalis_theme_icon( $name, $size = 16 ) {
 		'close'        => '<path d="M18 6 6 18M6 6l12 12"/>',
 		'eye'          => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
 		'calendar'     => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-		'arrow-up'     => '<path d="m18 15-6-6-6 6"/>',
-		'chevron-down' => '<path d="m6 9 6 6 6-6"/>',
+		'arrow-up'      => '<path d="m18 15-6-6-6 6"/>',
+		'chevron-down'  => '<path d="m6 9 6 6 6-6"/>',
+		'chevron-left'  => '<path d="m15 18-6-6 6-6"/>',
+		'chevron-right' => '<path d="m9 18 6-6-6-6"/>',
 		'play'         => '<polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/>',
 		'phone'        => '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
 		'mail'         => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
@@ -351,19 +353,17 @@ function penalis_theme_pagination( $query = null ) {
 
 	$links = paginate_links(
 		array(
-			'base'      => str_replace( 999999999, '%#%', esc_url( get_pagenum_link( 999999999 ) ) ),
-			'format'    => '?paged=%#%',
 			'current'   => $current,
 			'total'     => $total_pages,
 			'mid_size'  => 1,
 			'end_size'  => 1,
-			'prev_text' => '&larr; Sebelumnya',
-			'next_text' => 'Berikutnya &rarr;',
+			'prev_text' => penalis_theme_icon( 'chevron-left', 16 ) . '<span class="screen-reader-text">' . esc_html__( 'Sebelumnya', 'penalis-theme' ) . '</span>',
+			'next_text' => penalis_theme_icon( 'chevron-right', 16 ) . '<span class="screen-reader-text">' . esc_html__( 'Berikutnya', 'penalis-theme' ) . '</span>',
 			'type'      => 'list',
 		)
 	);
 
 	if ( $links ) {
-		echo '<nav class="pn-pagination" aria-label="Navigasi halaman">' . wp_kses_post( $links ) . '</nav>';
+		echo '<nav class="pn-pagination" aria-label="' . esc_attr__( 'Navigasi halaman', 'penalis-theme' ) . '">' . $links . '</nav>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- paginate_links() with static SVG chevron icons.
 	}
 }

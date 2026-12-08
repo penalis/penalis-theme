@@ -21,7 +21,7 @@ $penalis_count      = count( $penalis_quotes );
 	<div class="pn-section-head">
 		<div>
 			<h2 class="pn-section-title pn-section-title--gold"><?php esc_html_e( '#KalimatHariIni', 'penalis-theme' ); ?></h2>
-			<p class="pn-section-sub"><?php esc_html_e( 'Catatan pendek 24 jam dari penulis aktif Penalis', 'penalis-theme' ); ?></p>
+			<p class="pn-section-sub"><?php esc_html_e( 'Kalimat terbaru dari para Penulis', 'penalis-theme' ); ?></p>
 		</div>
 		<a class="pn-section-more" href="<?php echo esc_url( $penalis_quotes_url ); ?>">
 			<?php esc_html_e( 'Lihat semua →', 'penalis-theme' ); ?>
