@@ -24,17 +24,28 @@ function penalis_theme_current_paged() {
 }
 
 /**
+ * Number of newest posts reserved for the Homepage asymmetric hero (1 lead + 5 picks).
+ *
+ * @return int
+ */
+function penalis_theme_home_hero_count() {
+	return 6;
+}
+
+/**
  * Fetch the 6 latest published posts for the Homepage asymmetric hero (1 lead + 5 picks).
  *
- * @param int $count Total hero posts (default 6: 1 lead + 5 sidebar picks).
+ * @param int|null $count Total hero posts (defaults to penalis_theme_home_hero_count()).
  * @return WP_Query
  */
-function penalis_theme_query_home_hero( $count = 6 ) {
+function penalis_theme_query_home_hero( $count = null ) {
+	$count = null === $count ? penalis_theme_home_hero_count() : absint( $count );
+
 	return new WP_Query(
 		array(
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
-			'posts_per_page'      => absint( $count ),
+			'posts_per_page'      => $count,
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		)
@@ -42,30 +53,87 @@ function penalis_theme_query_home_hero( $count = 6 ) {
 }
 
 /**
- * Fetch paginated latest posts for the Homepage main feed (8 per page).
+ * Keep the main homepage query synchronized with the 6-post Hero offset when
+ * WordPress is set to "Your latest posts" (`show_on_front = posts`).
  *
- * Optionally excludes hero post IDs on page 1 so articles never duplicate above the fold,
- * while keeping pagination offset accurate on subsequent pages.
+ * Ensures Rank Math `<title>` ("Page X of Y"), pagination links, and the final
+ * page boundary all agree with `Settings -> Reading -> posts_per_page` without
+ * duplicating hero posts on page 1 or skipping/duplicating posts on page 2+.
  *
- * @param int   $per_page    Posts per page.
- * @param int[] $exclude_ids Post IDs shown in the Hero section.
- * @return WP_Query
+ * @param WP_Query $query Main query instance.
+ * @return void
  */
-function penalis_theme_query_latest_feed( $per_page = 8, array $exclude_ids = array() ) {
-	$args = array(
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'posts_per_page'      => absint( $per_page ),
-		'paged'               => penalis_theme_current_paged(),
-		'ignore_sticky_posts' => true,
-	);
-
-	$clean_exclude = array_values( array_filter( array_map( 'absint', $exclude_ids ) ) );
-	if ( ! empty( $clean_exclude ) ) {
-		$args['post__not_in'] = $clean_exclude;
+function penalis_theme_adjust_home_main_query( WP_Query $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ! $query->is_home() || $query->is_feed() ) {
+		return;
 	}
 
-	return new WP_Query( $args );
+	if ( 'posts' !== get_option( 'show_on_front' ) ) {
+		return;
+	}
+
+	$hero_offset = penalis_theme_home_hero_count();
+	$per_page    = max( 1, (int) get_option( 'posts_per_page', 12 ) );
+	$paged       = max( 1, (int) $query->get( 'paged' ) );
+
+	$query->set( 'ignore_sticky_posts', true );
+	$query->set( 'posts_per_page', $per_page );
+	$query->set( 'offset', $hero_offset + ( ( $paged - 1 ) * $per_page ) );
+	$query->set( 'penalis_home_offset', $hero_offset );
+}
+add_action( 'pre_get_posts', 'penalis_theme_adjust_home_main_query' );
+
+/**
+ * Subtract the Hero offset from `found_posts` on the adjusted homepage main query
+ * so WordPress calculates `max_num_pages` accurately.
+ *
+ * @param int      $found_posts Total matching posts before offset adjustment.
+ * @param WP_Query $query       Query instance.
+ * @return int
+ */
+function penalis_theme_adjust_home_found_posts( $found_posts, WP_Query $query ) {
+	$offset = (int) $query->get( 'penalis_home_offset' );
+	if ( $offset > 0 ) {
+		return max( 0, (int) $found_posts - $offset );
+	}
+
+	return $found_posts;
+}
+add_filter( 'found_posts', 'penalis_theme_adjust_home_found_posts', 10, 2 );
+
+/**
+ * Fetch paginated latest posts for the Homepage main feed, synced to
+ * `Settings -> Reading -> posts_per_page` and offset past the 6 Hero posts.
+ *
+ * Reuses the already-adjusted main `$wp_query` when `show_on_front = posts`
+ * (avoiding an extra SQL query), and runs an identically offset `WP_Query`
+ * when using a static front page.
+ *
+ * @param int|null $per_page    Optional override (null/0 uses WP `posts_per_page`).
+ * @param int[]    $exclude_ids Deprecated; offset handles Hero exclusion cleanly.
+ * @return WP_Query
+ */
+function penalis_theme_query_latest_feed( $per_page = null, array $exclude_ids = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Kept for backward signature compatibility.
+	global $wp_query;
+
+	if ( 'posts' === get_option( 'show_on_front' ) && $wp_query instanceof WP_Query && $wp_query->is_home() && (int) $wp_query->get( 'penalis_home_offset' ) > 0 ) {
+		return $wp_query;
+	}
+
+	$per_page    = $per_page ? absint( $per_page ) : max( 1, (int) get_option( 'posts_per_page', 12 ) );
+	$hero_offset = penalis_theme_home_hero_count();
+	$paged       = penalis_theme_current_paged();
+
+	return new WP_Query(
+		array(
+			'post_type'           => 'post',
+			'post_status'         => 'publish',
+			'posts_per_page'      => $per_page,
+			'offset'              => $hero_offset + ( ( $paged - 1 ) * $per_page ),
+			'ignore_sticky_posts' => true,
+			'penalis_home_offset' => $hero_offset,
+		)
+	);
 }
 
 /**

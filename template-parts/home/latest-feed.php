@@ -9,8 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$penalis_exclude = isset( $args['exclude_ids'] ) && is_array( $args['exclude_ids'] ) ? $args['exclude_ids'] : array();
-$penalis_feed    = penalis_theme_query_latest_feed( 8, $penalis_exclude );
+$penalis_feed = penalis_theme_query_latest_feed();
 $penalis_cats    = get_categories(
 	array(
 		'orderby'    => 'count',
