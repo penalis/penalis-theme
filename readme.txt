@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,12 @@ No. Uploaded attachments are validated against a strict extension and MIME white
 Yes. Every plugin integration is guarded with `class_exists()` and `method_exists()` checks and degrades gracefully to standard WordPress queries and fallbacks.
 
 == Changelog ==
+
+= 1.1.0 =
+* Feature: Synchronize homepage feed pagination (`inc/queries.php`, `latest-feed.php`) with WordPress `Settings → Reading → posts_per_page` via `pre_get_posts` and `found_posts` offset adjustment so Rank Math titles, pagination counts, and final page boundaries stay 100% aligned with zero duplicate posts.
+* Feature: Add automated production VPS deployment job (`deploy`) to `.github/workflows/release.yml` using atomic symlink swap, `penalis-post-deploy`, live HTTP smoke checks (`/`, `/tentang/`, `/kontak/`), automatic rollback on failure, and 5-release retention.
+* Improvement: Replace text pagination labels (`Sebelumnya` / `Berikutnya`) with square SVG chevron buttons (`chevron-left` / `chevron-right` + accessible `screen-reader-text`), and use WordPress's native `paginate_links()` base/format so page 1 links directly to `/` (or the clean archive root) instead of `/page/1/`.
+* Polish: Streamline **Penulis Aktif Teratas** (`contributors-strip.php`) by removing `@username` and right-side pills in favor of showing published work counts directly below each writer's name, remove verified icons from homepage `#KalimatHariIni` cards (`daily-quotes-strip.php`), and refresh the sidebar writer CTA copy (`writer-cta.php`) to **Bergabung dengan Penalis**.
 
 = 1.0.0 =
 * Initial production release of **Penalis Theme**.
