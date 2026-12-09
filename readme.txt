@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,11 @@ No. Uploaded attachments are validated against a strict extension and MIME white
 Yes. Every plugin integration is guarded with `class_exists()` and `method_exists()` checks and degrades gracefully to standard WordPress queries and fallbacks.
 
 == Changelog ==
+
+= 1.2.0 =
+* Feature: Add a monthly **Anambul (Instagram)** embed widget (`template-parts/home/instagram-embed.php`) to the homepage right sidebar above Penalis Podcast, configurable via **Customizer → Pengaturan Penalis Theme → Beranda: Anambul (Instagram)** with automatic URL/shortcode parsing, responsive `4:5` container-query sizing (`125cqw + 225px`), and clean hide-when-empty behavior.
+* Feature: Add dedicated **Email Redaksi** (`redaktur@penalis.com`) and **Email Admin** (`admin@penalis.com`) Customizer settings and display both email channels on the Contact page (`template-contact.php`), while keeping the single Admin email in the footer.
+* Improvement: Add the official Instagram link (`@penaliscom`) to the footer contact list (`footer.php`), link the footer phone number directly to WhatsApp (`wa.me`), and upgrade the WhatsApp icon (`inc/template-tags.php`) to a crisp filled WhatsApp mark across both the footer and Contact page.
 
 = 1.1.0 =
 * Feature: Synchronize homepage feed pagination (`inc/queries.php`, `latest-feed.php`) with WordPress `Settings → Reading → posts_per_page` via `pre_get_posts` and `found_posts` offset adjustment so Rank Math titles, pagination counts, and final page boundaries stay 100% aligned with zero duplicate posts.
