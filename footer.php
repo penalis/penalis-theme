@@ -11,7 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $about_text   = (string) penalis_theme_opt( 'footer_about' );
 $phone        = trim( (string) penalis_theme_opt( 'footer_phone' ) );
-$email        = trim( (string) penalis_theme_opt( 'footer_email' ) );
+$phone_digits = preg_replace( '/[^0-9]/', '', $phone );
+$instagram    = ltrim( trim( (string) penalis_theme_opt( 'footer_instagram' ) ), '@' );
+$email        = sanitize_email( (string) penalis_theme_opt( 'footer_email' ) );
 $copyright    = str_replace( '{year}', wp_date( 'Y' ), (string) penalis_theme_opt( 'footer_copyright' ) );
 $subcopy      = trim( (string) penalis_theme_opt( 'footer_subcopy' ) );
 $show_badges  = (bool) penalis_theme_opt( 'show_footer_badges' );
@@ -30,10 +32,16 @@ $show_badges  = (bool) penalis_theme_opt( 'show_footer_badges' );
 							<p class="pn-footer-desc"><?php echo esc_html( $about_text ); ?></p>
 						<?php endif; ?>
 						<ul class="pn-footer-contact">
-							<?php if ( '' !== $phone ) : ?>
+							<?php if ( '' !== $phone && '' !== $phone_digits ) : ?>
 								<li>
-									<?php echo penalis_theme_icon( 'phone', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-									<a href="<?php echo esc_url( 'tel:' . preg_replace( '/[^+\d]/', '', $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a>
+									<?php echo penalis_theme_icon( 'whatsapp', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<a href="<?php echo esc_url( 'https://wa.me/' . $phone_digits ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $phone ); ?></a>
+								</li>
+							<?php endif; ?>
+							<?php if ( '' !== $instagram ) : ?>
+								<li>
+									<?php echo penalis_theme_icon( 'instagram', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<a href="<?php echo esc_url( 'https://www.instagram.com/' . rawurlencode( $instagram ) . '/' ); ?>" target="_blank" rel="noopener noreferrer">@<?php echo esc_html( $instagram ); ?></a>
 								</li>
 							<?php endif; ?>
 							<?php if ( '' !== $email ) : ?>

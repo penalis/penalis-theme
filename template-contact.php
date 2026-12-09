@@ -15,10 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$penalis_phone      = trim( (string) penalis_theme_opt( 'footer_phone' ) );
-$penalis_phone_Href = preg_replace( '/[^0-9]/', '', $penalis_phone );
-$penalis_instagram  = ltrim( trim( (string) penalis_theme_opt( 'footer_instagram' ) ), '@' );
-$penalis_email      = sanitize_email( (string) penalis_theme_opt( 'footer_email' ) );
+$penalis_phone           = trim( (string) penalis_theme_opt( 'footer_phone' ) );
+$penalis_phone_Href      = preg_replace( '/[^0-9]/', '', $penalis_phone );
+$penalis_instagram       = ltrim( trim( (string) penalis_theme_opt( 'footer_instagram' ) ), '@' );
+$penalis_editorial_email = sanitize_email( (string) penalis_theme_opt( 'editorial_email' ) );
+$penalis_admin_email     = sanitize_email( (string) penalis_theme_opt( 'footer_email' ) );
 $penalis_cfg        = penalis_theme_contact_config();
 $penalis_accept     = '.' . implode( ',.', (array) $penalis_cfg['allowed_exts'] );
 ?>
@@ -73,17 +74,32 @@ $penalis_accept     = '.' . implode( ',.', (array) $penalis_cfg['allowed_exts'] 
 							</a>
 						<?php endif; ?>
 
-						<?php if ( '' !== $penalis_email ) : ?>
+						<?php if ( '' !== $penalis_editorial_email ) : ?>
 							<a
 								class="pn-contact-channel"
-								href="<?php echo esc_url( 'mailto:' . $penalis_email ); ?>"
+								href="<?php echo esc_url( 'mailto:' . $penalis_editorial_email ); ?>"
 							>
 								<span class="pn-contact-channel__icon pn-contact-channel__icon--mail">
 									<?php echo penalis_theme_icon( 'mail', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</span>
 								<span class="pn-contact-channel__body">
 									<span class="pn-contact-channel__label"><?php esc_html_e( 'Email Redaksi', 'penalis-theme' ); ?></span>
-									<span class="pn-contact-channel__value"><?php echo esc_html( $penalis_email ); ?></span>
+									<span class="pn-contact-channel__value"><?php echo esc_html( $penalis_editorial_email ); ?></span>
+								</span>
+							</a>
+						<?php endif; ?>
+
+						<?php if ( '' !== $penalis_admin_email ) : ?>
+							<a
+								class="pn-contact-channel"
+								href="<?php echo esc_url( 'mailto:' . $penalis_admin_email ); ?>"
+							>
+								<span class="pn-contact-channel__icon pn-contact-channel__icon--mail">
+									<?php echo penalis_theme_icon( 'mail', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</span>
+								<span class="pn-contact-channel__body">
+									<span class="pn-contact-channel__label"><?php esc_html_e( 'Email Admin', 'penalis-theme' ); ?></span>
+									<span class="pn-contact-channel__value"><?php echo esc_html( $penalis_admin_email ); ?></span>
 								</span>
 							</a>
 						<?php endif; ?>
