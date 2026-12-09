@@ -11,6 +11,7 @@
 /* Shared Section & Widget Headings */
 .pn-widget,
 .pn-home-feed,
+.pn-home-instagram,
 .pn-home-podcast,
 .pn-home-quotes,
 .pn-home-contributors,
@@ -834,6 +835,36 @@ html[data-theme="dark"] .pn-contrib-rank--first {
 }
 
 /* ==========================================================================
+   Anambul / Monthly Instagram Embed (Sidebar)
+   ========================================================================== */
+.pn-instagram-desc {
+	margin: -6px 0 14px;
+	font-size: 0.85rem;
+	line-height: 1.55;
+	color: var(--pn-text-muted);
+}
+
+.pn-instagram-frame {
+	container-type: inline-size;
+	max-width: 540px;
+	margin-inline: auto;
+	border-radius: var(--pn-radius-sm);
+	overflow: hidden;
+	border: 1px solid var(--pn-border);
+	background-color: #ffffff;
+}
+
+.pn-instagram-iframe {
+	display: block;
+	width: 100%;
+	height: 695px;
+	height: calc(125cqw + 225px);
+	border: 0;
+	overflow: hidden;
+	background-color: #ffffff;
+}
+
+/* ==========================================================================
    Penalis Podcast (YouTube Lite Facade)
    ========================================================================== */
 .pn-podcast-duration {
@@ -1138,6 +1169,7 @@ html[data-theme="dark"] .pn-search-submit:hover {
 
 	.pn-widget,
 	.pn-home-feed,
+	.pn-home-instagram,
 	.pn-home-podcast,
 	.pn-home-quotes,
 	.pn-home-contributors,

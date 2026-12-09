@@ -6,7 +6,7 @@
  * 2. Live #KalimatHariIni strip (conditional, from penalis-platform)
  * 3. Open Penalis Event banner (conditional, from penalis-event)
  * 4. 65/35 Split: Latest Feed with category bar + Sticky Editorial Sidebar
- *    (01–05 Paling Banyak Dibaca, Penalis Podcast, Ajakan Menulis)
+ *    (01–05 Paling Banyak Dibaca, Anambul Instagram, Penalis Podcast, Ajakan Menulis)
  * 5. Active Contributors strip
  *
  * @package Penalis_Theme
@@ -56,6 +56,7 @@ $penalis_hero_ids      = ( $penalis_hero_query instanceof WP_Query && ! empty( $
 				<div class="pn-sidebar-sticky">
 					<?php
 					get_template_part( 'template-parts/home/popular-ranked' );
+					get_template_part( 'template-parts/home/instagram-embed' );
 					get_template_part( 'template-parts/home/podcast-embed' );
 					get_template_part( 'template-parts/home/writer-cta' );
 					?>

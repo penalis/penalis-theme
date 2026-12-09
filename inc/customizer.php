@@ -27,10 +27,13 @@ function penalis_theme_opt( $key ) {
 		'footer_copyright'   => 'Copyright © 2021-{year} Penalis Komunitas Seni',
 		'footer_subcopy'     => 'All Rights Reserved',
 		'show_footer_badges' => true,
-		'podcast_heading'    => 'Penalis Podcast',
+		'podcast_heading'                 => 'Penalis Podcast',
 		'podcast_title'                   => 'Dua Generasi, Satu Resah Perihal Puisi dan Kehidupan',
 		'podcast_youtube_id'              => 'QcDiz_VK2gA',
 		'podcast_duration'                => '53:12',
+		'instagram_heading'               => 'Anambul',
+		'instagram_description'           => 'Agenda main bulanan Penalis untuk seru-seruan bareng komunitas.',
+		'instagram_post_url'              => '',
 		'about_team_heading'              => 'Tim Penalis',
 		'about_team_subtitle'             => 'Para penggerak di balik ruang karya tulis, kurasi, program, dan komunitas Penalis.',
 		'about_team_entries'              => "jaxson | Founder | CEO\nerland | Co-Founder | Technology\nbaharian | Senator | Partnership\namirolisa | Senator | Editorial\nrochristagustina | Senator | Media\nmiroliaa | Senator | Program\nio | Senator | Community\npratama | Senator | Community\nkarnawijayendra1 | Senator | Community\nrevan-ramiro | Senator | Community\nadi | Senator | Community",
@@ -56,6 +59,56 @@ function penalis_theme_customize_register( $wp_customize ) {
 			'priority' => 30,
 		)
 	);
+
+	// Section: Homepage Instagram (Anambul).
+	$wp_customize->add_section(
+		'penalis_instagram_section',
+		array(
+			'title'       => __( 'Beranda: Anambul (Instagram)', 'penalis-theme' ),
+			'description' => __( 'Tampilkan 1 embed postingan Instagram (mis. jadwal Anambul bulanan) di sidebar beranda. Kosongkan URL untuk menyembunyikan.', 'penalis-theme' ),
+			'panel'       => 'penalis_theme_panel',
+		)
+	);
+
+	$instagram_fields = array(
+		'instagram_heading'     => array(
+			'label'       => __( 'Judul Seksi', 'penalis-theme' ),
+			'type'        => 'text',
+			'sanitize'    => 'sanitize_text_field',
+			'description' => '',
+		),
+		'instagram_description' => array(
+			'label'       => __( 'Deskripsi Singkat (opsional)', 'penalis-theme' ),
+			'type'        => 'textarea',
+			'sanitize'    => 'sanitize_textarea_field',
+			'description' => '',
+		),
+		'instagram_post_url'    => array(
+			'label'       => __( 'URL Post Instagram', 'penalis-theme' ),
+			'type'        => 'text',
+			'sanitize'    => 'sanitize_text_field',
+			'description' => __( 'Tempel tautan postingan Instagram (contoh: https://www.instagram.com/p/XXXXXXXXX/). Kosongkan untuk menyembunyikan.', 'penalis-theme' ),
+		),
+	);
+
+	foreach ( $instagram_fields as $key => $meta ) {
+		$wp_customize->add_setting(
+			'penalis_' . $key,
+			array(
+				'default'           => penalis_theme_opt( $key ),
+				'sanitize_callback' => $meta['sanitize'],
+			)
+		);
+		$wp_customize->add_control(
+			'penalis_' . $key,
+			array(
+				'label'       => $meta['label'],
+				'description' => $meta['description'],
+				'section'     => 'penalis_instagram_section',
+				'type'        => $meta['type'],
+			)
+		);
+	}
 
 	// Section: Homepage Podcast.
 	$wp_customize->add_section(
@@ -240,3 +293,46 @@ function penalis_theme_customize_register( $wp_customize ) {
 	);
 }
 add_action( 'customize_register', 'penalis_theme_customize_register' );
+
+/**
+ * Parse an Instagram post/reel URL or shortcode into a safe embed structure.
+ *
+ * Accepts formats such as:
+ * - https://www.instagram.com/p/SHORTCODE/
+ * - https://www.instagram.com/penaliscom/p/SHORTCODE/?igsh=...
+ * - https://www.instagram.com/reel/SHORTCODE/
+ * - SHORTCODE
+ *
+ * @param string $raw Raw URL or shortcode from Customizer.
+ * @return array{type: string, shortcode: string, embed_url: string, permalink: string}|null
+ */
+function penalis_theme_parse_instagram_embed( $raw ) {
+	$raw = trim( (string) $raw );
+	if ( '' === $raw ) {
+		return null;
+	}
+
+	$type      = '';
+	$shortcode = '';
+
+	if ( preg_match( '~(?:https?://)?(?:www\.)?instagram\.com/(?:[A-Za-z0-9._-]+/)?(p|reel|tv)/([A-Za-z0-9_-]{5,40})~i', $raw, $matches ) ) {
+		$type      = strtolower( $matches[1] );
+		$shortcode = $matches[2];
+	} elseif ( preg_match( '/^[A-Za-z0-9_-]{5,40}$/', $raw ) ) {
+		$type      = 'p';
+		$shortcode = $raw;
+	}
+
+	if ( '' === $type || '' === $shortcode ) {
+		return null;
+	}
+
+	$permalink = sprintf( 'https://www.instagram.com/%s/%s/', $type, $shortcode );
+
+	return array(
+		'type'      => $type,
+		'shortcode' => $shortcode,
+		'embed_url' => $permalink . 'embed/',
+		'permalink' => $permalink,
+	);
+}
