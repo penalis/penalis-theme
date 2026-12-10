@@ -4,54 +4,71 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight Classic/Hybrid editorial WordPress theme for Penalis with dual Light/Dark mode, zero frontend jQuery, native About & Contact templates, and Elementor Pro coexistence.
+Lightweight WordPress theme for literary magazines and editorial publications.
 
 == Description ==
 
-Penalis Theme is a custom-built, lightweight Classic/Hybrid editorial WordPress theme created specifically for the Penalis literary community (penalis.com). It replaces Atlas, Atlas Child, and Atlas Core with a clean modular PHP architecture, zero frontend jQuery, zero AdSense code, and 100% Plus Jakarta Sans typography.
+Penalis Theme includes a magazine-style homepage, light and dark modes, and
+built-in About and Contact templates. It was originally built for Penalis, an
+Indonesian literary community.
 
-Key features:
+= Features =
 
-* **Editorial Magazine Modern Homepage (`front-page.php`).** Features an asymmetric 60/40 hero displaying the 6 latest published works (1 lead article + 5 **Karya Terbaru** items), conditional live **#KalimatHariIni** strip from `penalis-platform`, conditional open **Penalis Event** announcement banner from `penalis-event`, 65/35 split main feed (**Jelajahi Karya** with category quick-filter bar and pagination + sticky right sidebar with `01`–`05` **Paling Banyak Dibaca**, YouTube Lite **Penalis Podcast** facade, and writer CTA), and a ranked **Penulis Aktif Teratas** (`#1`–`#6`) strip.
-* **Floating Panel Header & Accessible Mobile Drawer.** Boxed floating panel header aligned with the page container, multi-level desktop dropdowns, WAI-ARIA compliant off-canvas mobile navigation drawer and search modal (with `inert` and focus restoration), Indonesian date indicator, and a Light/Dark toggle.
-* **Cache-Safe Dual Light/Dark Mode.** Powered by CSS custom properties (`assets/css/tokens.css`) and a tiny inline `<head>` bootstrapper (`inc/dark-mode.php`) reading `localStorage` and `prefers-color-scheme` before first paint. HTML stays 100% cacheable under WP Super Cache + Redis without flash of wrong theme.
-* **Deep `penalis-platform` & `penalis-event` Integration.** Reads lifetime views from `Penalis_Views`, exposes the `penalis_after_article_content` hook for `Penalis_Article_Share` & reactions, renders live Verified & Senator badges from `Penalis_Authors` on single-post author boxes and homepage modules, and wraps plugin frontend pages seamlessly via `get_header()` / `get_footer()`.
-* **Native `Tentang Penalis` Page Template (`template-about.php`).** Combines Gutenberg narrative copy with a unified single-card **Tim Penalis** showcase (2 featured founders on top + 3-column senator grid below) hydrated live from WordPress user profiles and configured in Customizer (`username | Peran | Divisi`).
-* **Native `Kontak Kami` Page Template (`template-contact.php`).** Two-column layout pairing Gutenberg intro copy and WhatsApp/Instagram/Email cards with a secure vanilla-JS AJAX email form (`wp_mail()`, compatible with FluentSMTP and Zoho Mail) featuring `DONOTCACHEPAGE` + `Cache-Control: no-store, private`, WP nonce, honeypot, HMAC minimum-time trap, transient IP rate limiting (5 sends / 15 min), strict MIME/extension attachment validation (max 3 files, 5 MB/file, 10 MB total), and immediate temp-file deletion.
-* **Optional contact CAPTCHA.** Simple Cloudflare Turnstile renders and verifies the contact CAPTCHA when active and configured. The email form continues to use its built-in spam checks when the plugin is inactive.
-* **Elementor & Elementor Pro Coexistence.** Supports remaining Elementor pages (including Dark Mode overrides in `assets/css/elementor-compat.css`) while dequeuing all Elementor frontend CSS/JS on native templates (`front-page.php`, `template-about.php`, `template-contact.php`).
+* Editorial homepage with a lead story, recent posts, category links, and a sidebar.
+* Article layouts with featured images, author profiles, and comments.
+* Responsive navigation with desktop dropdowns, a mobile drawer, and site search.
+* Light and dark modes with support for system preferences and a theme toggle.
+* About and Contact templates with a team directory and an email form.
+
+The theme uses Plus Jakarta Sans and includes Indonesian interface copy.
+
+= Optional Integrations =
+
+* `penalis-platform` adds a homepage preview of up to three newest active #KalimatHariIni entries. The preview links to the full directory, where readers can share entries. The plugin also supplies author badges and view counts elsewhere in the theme.
+* `penalis-platform` and `penalis-event` together add a homepage announcement while event registration is open.
+* Simple Cloudflare Turnstile adds CAPTCHA verification to the contact form when active and configured.
 
 == Installation ==
 
-1. Upload `penalis-theme-<version>.zip` via **Appearance → Themes → Add New → Upload Theme**, or place the `penalis-theme` folder inside `wp-content/themes/penalis-theme/`.
-2. Activate **Penalis Theme** under **Appearance → Themes**.
-3. Assign your navigation menus under **Appearance → Menus** (`main_menu`, `mobile_menu`, `footer_menu`).
-4. Configure Podcast, Footer/Contact info, GA4 Measurement ID, and About Team entries under **Appearance → Customize → Pengaturan Penalis Theme**.
-5. For the **Tentang Penalis** and **Kontak Kami** pages, switch to the WordPress Block Editor, write the narrative/intro paragraphs, and select the matching Page Template.
+1. Download the theme ZIP from [GitHub Releases](https://github.com/erlandv/penalis-theme/releases).
+2. In WordPress admin, go to **Appearance → Themes → Add New → Upload Theme**, upload the ZIP, and activate **Penalis Theme**.
+3. If you use a static homepage, select it under **Settings → Reading** and leave its page template set to **Default**.
+4. Under **Appearance → Menus**, assign menus to the header, mobile drawer, and footer.
+5. Open **Appearance → Customize → Pengaturan Penalis Theme** to configure the footer, contact links, team members, and podcast embed.
+
+Use pretty permalinks. To set up an About or Contact page, create a page in the
+WordPress block editor and select the **Tentang Penalis** or **Kontak Kami**
+template. The contact form sends submissions to the site's administration email
+address through WordPress mail.
 
 == Frequently Asked Questions ==
 
-= Does Penalis Theme require jQuery or a Node build step? =
+= Can I use the theme on a standard WordPress installation? =
 
-No. All frontend JavaScript (`assets/js/theme.js` and `assets/js/contact.js`) is plain deferred vanilla JS with zero dependencies, and CSS is authored directly as clean modular stylesheets.
+Yes. The theme's core layouts and page templates work with WordPress alone.
+The theme uses PHP, CSS, and vanilla JavaScript with no build step.
 
-= Does Dark Mode work with WP Super Cache and Redis? =
+= How does dark mode work with page caching? =
 
-Yes. Theme preference is resolved on the client via an inline `<head>` script before first paint (`html[data-theme="dark"]`) rather than PHP cookies or server-side HTML variants, so cached pages serve safely to both light-mode and dark-mode visitors.
+The browser resolves the saved theme preference or system setting before
+rendering. The same cached HTML serves visitors in light and dark mode.
 
-= Does the Contact Form store uploaded attachments on the server? =
+= How does the contact form handle attachments? =
 
-No. Uploaded attachments are validated against a strict extension and MIME whitelist, staged into an isolated temporary directory strictly for `wp_mail()`, and immediately deleted inside a `finally` block once `wp_mail()` returns.
-
-= Can Penalis Theme run without `penalis-platform` or `penalis-event`? =
-
-Yes. Every plugin integration is guarded with `class_exists()` and `method_exists()` checks and degrades gracefully to standard WordPress queries and fallbacks.
+The theme validates attachments, stages them temporarily for delivery, and
+cleans up the staged files after WordPress mail completes.
 
 == Changelog ==
+
+= 1.3.0 =
+* Add optional Simple Cloudflare Turnstile verification to the contact form.
+* Refresh the homepage #KalimatHariIni cards with the author and publish time above the full text. Keep sharing in the quote directory.
+* Update WordPress admin bar branding and the admin footer text.
+* Reorganize the project documentation and installation guide.
 
 = 1.2.0 =
 * Feature: Add a monthly **Anambul (Instagram)** embed widget (`template-parts/home/instagram-embed.php`) to the homepage right sidebar above Penalis Podcast, configurable via **Customizer → Pengaturan Penalis Theme → Beranda: Anambul (Instagram)** with automatic URL/shortcode parsing, responsive `4:5` container-query sizing (`125cqw + 225px`), and clean hide-when-empty behavior.
