@@ -59,10 +59,6 @@
 	flex-shrink: 0;
 }
 
-.pn-section-title--gold::before {
-	background-color: var(--pn-brand-gold);
-}
-
 .pn-section-sub {
 	margin: 3px 0 0 12px;
 	font-size: 0.82rem;
@@ -318,6 +314,22 @@
 /* ==========================================================================
    Konsep 1 — Section 2: #KalimatHariIni Live Strip
    ========================================================================== */
+.pn-home-quotes__title {
+	display: block;
+}
+
+.pn-home-quotes__title::before {
+	content: none;
+}
+
+.pn-home-quotes__hash {
+	color: var(--pn-accent);
+}
+
+.pn-home-quotes .pn-section-sub {
+	margin-inline-start: 0;
+}
+
 .pn-quotes-grid {
 	display: grid;
 	gap: 14px;
@@ -336,41 +348,34 @@
 }
 
 .pn-quote-card {
-	margin: 0;
+	min-width: 0;
 	padding: 18px 20px;
 	border-radius: var(--pn-radius);
-	background-color: var(--pn-surface-alt);
+	background-color: var(--pn-surface);
 	border: 1px solid var(--pn-border);
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	gap: 14px;
+	box-shadow: var(--pn-shadow-sm);
+}
+
+.pn-quote-card__head {
+	margin-bottom: 12px;
 }
 
 .pn-quote-card__text {
 	margin: 0;
-	font-size: 0.94rem;
+	font-size: 1rem;
 	line-height: 1.65;
 	color: var(--pn-text-strong);
-	font-weight: 500;
-}
-
-.pn-quote-card__foot {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	font-size: 0.79rem;
-	color: var(--pn-text-muted);
+	font-weight: 400;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
 }
 
 .pn-quote-card__author {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	min-width: 0;
+	gap: 10px;
+	max-width: 100%;
 	color: var(--pn-text-strong);
-	font-weight: 600;
 }
 
 .pn-quote-card__author:hover {
@@ -378,22 +383,30 @@
 }
 
 .pn-quote-card__avatar {
-	width: 26px;
-	height: 26px;
+	width: 36px;
+	height: 36px;
 	border-radius: 50%;
 	object-fit: cover;
 	flex-shrink: 0;
 }
 
-.pn-quote-card__name {
-	display: inline-flex;
-	align-items: center;
+.pn-quote-card__byline {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
 	min-width: 0;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.pn-quote-card__name {
+	font-size: 0.9rem;
+	font-weight: 700;
 }
 
 .pn-quote-card__time {
-	white-space: nowrap;
-	flex-shrink: 0;
+	font-size: 0.79rem;
+	color: var(--pn-text-muted);
 }
 
 /* ==========================================================================

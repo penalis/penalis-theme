@@ -20,7 +20,7 @@ $penalis_count      = count( $penalis_quotes );
 <section class="pn-home-quotes pn-card" aria-label="<?php esc_attr_e( '#KalimatHariIni', 'penalis-theme' ); ?>">
 	<div class="pn-section-head">
 		<div>
-			<h2 class="pn-section-title pn-section-title--gold"><?php esc_html_e( '#KalimatHariIni', 'penalis-theme' ); ?></h2>
+			<h2 class="pn-section-title pn-home-quotes__title"><span class="pn-home-quotes__hash">#</span><?php esc_html_e( 'KalimatHariIni', 'penalis-theme' ); ?></h2>
 			<p class="pn-section-sub"><?php esc_html_e( 'Kalimat terbaru dari para Penulis', 'penalis-theme' ); ?></p>
 		</div>
 		<a class="pn-section-more" href="<?php echo esc_url( $penalis_quotes_url ); ?>">
@@ -40,20 +40,22 @@ $penalis_count      = count( $penalis_quotes );
 				? (string) Penalis_Daily_Quotes::format_relative_time( $q_created )
 				: '';
 			?>
-			<blockquote class="pn-quote-card">
-				<p class="pn-quote-card__text">&ldquo;<?php echo esc_html( $q_text ); ?>&rdquo;</p>
-				<footer class="pn-quote-card__foot">
+			<article class="pn-quote-card">
+				<header class="pn-quote-card__head">
 					<a class="pn-quote-card__author" href="<?php echo esc_url( $q_url ); ?>">
 						<?php if ( '' !== $q_avatar ) : ?>
-							<img class="pn-quote-card__avatar" src="<?php echo esc_url( $q_avatar ); ?>" alt="<?php echo esc_attr( $q_author ); ?>" width="26" height="26" loading="lazy">
+							<img class="pn-quote-card__avatar" src="<?php echo esc_url( $q_avatar ); ?>" alt="" width="36" height="36" loading="lazy">
 						<?php endif; ?>
-						<span class="pn-quote-card__name"><?php echo esc_html( $q_author ); ?></span>
+						<span class="pn-quote-card__byline">
+							<span class="pn-quote-card__name"><?php echo esc_html( $q_author ); ?></span>
+							<?php if ( '' !== $q_time ) : ?>
+								<time class="pn-quote-card__time" datetime="<?php echo esc_attr( gmdate( 'c', $q_created ) ); ?>"><?php echo esc_html( $q_time ); ?></time>
+							<?php endif; ?>
+						</span>
 					</a>
-					<?php if ( '' !== $q_time ) : ?>
-						<span class="pn-quote-card__time"><?php echo esc_html( $q_time ); ?></span>
-					<?php endif; ?>
-				</footer>
-			</blockquote>
+				</header>
+				<blockquote class="pn-quote-card__text"><?php echo esc_html( $q_text ); ?></blockquote>
+			</article>
 		<?php endforeach; ?>
 	</div>
 </section>

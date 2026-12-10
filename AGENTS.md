@@ -70,8 +70,8 @@ penalis-theme/
   - Temporary uploaded attachments are always deleted inside a `finally` block right after `wp_mail()`.
 - **Plugin Integrations (all guarded with `class_exists()` / `method_exists()`):**
   - `Penalis_Views`: post view counts and `orderby => 'post_views'` on `popular-ranked.php`.
-  - `Penalis_Authors`: Verified & Senator inline SVG badges (`author-box.php`, `daily-quotes-strip.php`, `contributors-strip.php`) and top-writers directory query.
-  - `Penalis_Daily_Quotes`: conditional `#KalimatHariIni` homepage strip.
+  - `Penalis_Authors`: Verified & Senator inline SVG badges (`author-box.php`, `contributors-strip.php`) and top-writers directory query.
+  - `Penalis_Daily_Quotes`: conditional `#KalimatHariIni` homepage preview of up to three newest active entries. The full directory provides sharing.
   - `Penalis_Dashboard::open_event_announcement()`: conditional open event banner on homepage.
   - `Penalis_Article_Share`: single post exposes `penalis_after_article_content` hook.
 - **Elementor Coexistence:** `inc/elementor-compat.php` registers Theme Builder locations (`single`, `archive`) while `header.php`, `footer.php`, `front-page.php`, `template-about.php`, and `template-contact.php` render natively and dequeue unused Elementor frontend assets.
