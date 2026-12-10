@@ -47,6 +47,19 @@ add_action( 'wp_head', 'penalis_theme_ga4_head', 5 );
 add_filter( 'show_admin_bar', '__return_false' );
 
 /**
+ * Hide the WordPress logo and its menu in wp-admin.
+ */
+add_action(
+	'admin_bar_menu',
+	static function ( WP_Admin_Bar $admin_bar ) {
+		if ( is_admin() ) {
+			$admin_bar->remove_node( 'wp-logo' );
+		}
+	},
+	99
+);
+
+/**
  * Hide core update nag in wp-admin and disable admin email verification nag.
  */
 add_action(
@@ -63,7 +76,7 @@ add_filter( 'admin_email_check_interval', '__return_false' );
  * @return void
  */
 function penalis_theme_admin_footer_text() {
-	echo 'Penalis Digital Media. Developed by <a href="https://erland.me" target="_blank" rel="noopener noreferrer">Erland Ramdhani</a>.';
+	echo 'Penalis Community Platform. Proudly built by <a href="https://erland.me" target="_blank" rel="noopener noreferrer">Erland Ramdhani</a>.';
 }
 add_filter( 'admin_footer_text', 'penalis_theme_admin_footer_text' );
 
