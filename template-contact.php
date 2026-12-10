@@ -227,6 +227,12 @@ $penalis_accept     = '.' . implode( ',.', (array) $penalis_cfg['allowed_exts'] 
 							</div>
 						</div>
 
+						<?php
+						if ( penalis_theme_contact_turnstile_enabled() ) {
+							cfturnstile_field_show( '', '', 'penalis-contact', '-penalis-contact' );
+						}
+						?>
+
 						<div id="pn-contact-status" class="pn-contact-status" role="status" aria-live="polite" hidden></div>
 
 						<div class="pn-contact-actions">

@@ -66,6 +66,7 @@ penalis-theme/
 - **Contact Form Security (`inc/contact-form.php`):**
   - Uses `wp_mail()` without overriding `From:` so FluentSMTP / Zoho Mail authenticated sender headers remain intact; visitor address goes in `Reply-To:`.
   - Enforces WP nonce, honeypot (`website_url`), signed minimum-time token (2s–12h), transient IP rate limit (5 requests / 15 min), and strict attachment limits (max 3 files, 5 MB/file, 10 MB total, whitelisted extensions & MIME types via `wp_check_filetype_and_ext()`).
+  - Uses Simple Cloudflare Turnstile's widget and server-side verification when configured. The contact endpoint follows the plugin's whitelist and failover policies, verifies before staging attachments, and works with its built-in checks when the plugin is inactive.
   - Temporary uploaded attachments are always deleted inside a `finally` block right after `wp_mail()`.
 - **Plugin Integrations (all guarded with `class_exists()` / `method_exists()`):**
   - `Penalis_Views`: post view counts and `orderby => 'post_views'` on `popular-ranked.php`.

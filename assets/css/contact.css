@@ -152,6 +152,12 @@ html[data-theme="dark"] .pn-contact-channel__icon--mail {
 	gap: 16px;
 }
 
+/* Use the form gap instead of the plugin's spacer. Keep populated errors visible. */
+.pn-contact-form .cf-turnstile-br-penalis-contact,
+.pn-contact-form .cf-turnstile-failed-text-penalis-contact:empty {
+	display: none !important;
+}
+
 .pn-contact-hp {
 	position: absolute !important;
 	left: -9999px !important;

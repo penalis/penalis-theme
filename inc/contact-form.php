@@ -4,8 +4,8 @@
  *
  * Sends contact emails via `wp_mail()` (compatible with FluentSMTP / Zoho Mail)
  * with nonce verification, honeypot, signed minimum-time trap, transient IP rate
- * limiting, strict MIME/extension attachment validation, and immediate cleanup of
- * temporary uploaded files.
+ * limiting, optional Turnstile verification, strict MIME/extension attachment
+ * validation, and immediate cleanup of temporary uploaded files.
  *
  * @package Penalis_Theme
  */
@@ -40,6 +40,59 @@ function penalis_theme_contact_config() {
 		),
 		'allowed_exts'      => array( 'pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'txt', 'zip' ),
 	);
+}
+
+/**
+ * Whether the contact form should use the configured Turnstile integration.
+ *
+ * @return bool
+ */
+function penalis_theme_contact_turnstile_enabled() {
+	return function_exists( 'cfturnstile_field_show' )
+		&& function_exists( 'cfturnstile_check' )
+		&& '' !== trim( (string) get_option( 'cfturnstile_key', '' ) )
+		&& '' !== trim( (string) get_option( 'cfturnstile_secret', '' ) )
+		&& 'no' !== get_option( 'cfturnstile_tested' )
+		&& ( ! function_exists( 'cfturnstile_whitelisted' ) || ! cfturnstile_whitelisted() )
+		&& ! apply_filters( 'cfturnstile_widget_disable', false );
+}
+
+/**
+ * Let contact.js reset its CAPTCHA after the AJAX request settles.
+ *
+ * @param string $selectors Form selectors already excluded from automatic reset.
+ * @return string
+ */
+function penalis_theme_contact_turnstile_skip_auto_reset( $selectors ) {
+	return $selectors ? $selectors . ', #pn-contact-form' : '#pn-contact-form';
+}
+add_filter( 'cfturnstile_token_refresh_skip_forms', 'penalis_theme_contact_turnstile_skip_auto_reset' );
+
+/**
+ * Verify the contact form's CAPTCHA with Simple Cloudflare Turnstile.
+ *
+ * @return bool
+ */
+function penalis_theme_contact_verify_turnstile() {
+	if ( ! penalis_theme_contact_turnstile_enabled() ) {
+		return true;
+	}
+
+	// The plugin also reads these POST fields directly for its outage policies.
+	foreach ( array( 'cf-turnstile-response', 'cfturnstile_failsafe', 'g-recaptcha-response' ) as $field ) {
+		if ( isset( $_POST[ $field ] ) && ! is_string( $_POST[ $field ] ) ) {
+			return false;
+		}
+	}
+
+	$token    = isset( $_POST['cf-turnstile-response'] ) ? sanitize_text_field( wp_unslash( $_POST['cf-turnstile-response'] ) ) : '';
+	$failsafe = isset( $_POST['cfturnstile_failsafe'] ) ? sanitize_text_field( wp_unslash( $_POST['cfturnstile_failsafe'] ) ) : '';
+	if ( '' === $token && ! in_array( $failsafe, array( 'allow', 'recaptcha' ), true ) ) {
+		return false;
+	}
+
+	$result = cfturnstile_check( $token, 'penalis-contact' );
+	return true === ( $result['success'] ?? false );
 }
 
 /**
@@ -364,6 +417,13 @@ function penalis_theme_handle_contact_submit() {
 
 	if ( mb_strlen( $message ) < 10 || mb_strlen( $message ) > 5000 ) {
 		wp_send_json_error( array( 'message' => __( 'Pesan wajib diisi (minimal 10 karakter, maksimal 5.000 karakter).', 'penalis-theme' ) ), 400 );
+	}
+
+	if ( ! penalis_theme_contact_verify_turnstile() ) {
+		wp_send_json_error(
+			array( 'message' => __( 'Verifikasi keamanan gagal. Silakan coba lagi.', 'penalis-theme' ) ),
+			403
+		);
 	}
 
 	$raw_files = isset( $_FILES['attachments'] ) && is_array( $_FILES['attachments'] ) ? $_FILES['attachments'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized

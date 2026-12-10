@@ -246,6 +246,21 @@
 		fd.append('subject', subject);
 		fd.append('pesan', pesan);
 
+		['cf-turnstile-response', 'cfturnstile_failsafe', 'g-recaptcha-response'].forEach(function (name) {
+			var field = form.elements.namedItem(name);
+			if (field) {
+				fd.append(name, field.value);
+			}
+		});
+
+		var turnstileWidget = form.querySelector('#cf-turnstile-penalis-contact');
+		var recaptchaWidget = form.querySelector('.g-recaptcha');
+		if ((turnstileWidget && !fd.get('cf-turnstile-response')) ||
+			(recaptchaWidget && !fd.get('g-recaptcha-response'))) {
+			showStatus('error', 'Selesaikan verifikasi keamanan sebelum mengirim email.');
+			return;
+		}
+
 		selectedFiles.forEach(function (file) {
 			fd.append('attachments[]', file, file.name);
 		});
@@ -297,6 +312,12 @@
 				}
 				if (submitLabel) {
 					submitLabel.textContent = defaultBtnText;
+				}
+				if (turnstileWidget && window.turnstile) {
+					window.turnstile.reset(turnstileWidget);
+				}
+				if (recaptchaWidget && window.grecaptcha) {
+					window.grecaptcha.reset();
 				}
 			});
 	});
