@@ -34,7 +34,7 @@ The theme uses Plus Jakarta Sans and includes Indonesian interface copy.
 
 == Installation ==
 
-1. Download the theme ZIP from [GitHub Releases](https://github.com/erlandv/penalis-theme/releases).
+1. Download the theme ZIP from [GitHub Releases](https://github.com/penalis/penalis-theme/releases).
 2. In WordPress admin, go to **Appearance → Themes → Add New → Upload Theme**, upload the ZIP, and activate **Penalis Theme**.
 3. If you use a static homepage, select it under **Settings → Reading** and leave its page template set to **Default**.
 4. Under **Appearance → Menus**, assign menus to the header, mobile drawer, and footer.

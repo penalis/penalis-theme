@@ -9,7 +9,7 @@ modes, and built-in About and Contact templates. It was originally built for
 
 Requires WordPress 6.4 or later, PHP 8.2 or later, and pretty permalinks.
 
-1. Download the theme ZIP from [GitHub Releases](https://github.com/erlandv/penalis-theme/releases).
+1. Download the theme ZIP from [GitHub Releases](https://github.com/penalis/penalis-theme/releases).
 2. In WordPress admin, go to **Appearance → Themes → Add New → Upload Theme**,
    upload the ZIP, and activate **Penalis Theme**.
 3. If you use a static homepage, select it under **Settings → Reading** and
