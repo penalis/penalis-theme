@@ -6,7 +6,7 @@
  * 2. Live #KalimatHariIni strip (conditional, from penalis-platform)
  * 3. Open Penalis Event banner (conditional, from penalis-event)
  * 4. 65/35 Split: Latest Feed with category bar + Sticky Editorial Sidebar
- *    (01–05 Paling Banyak Dibaca, Anambul Instagram, Penalis Podcast, Ajakan Menulis)
+ *    (Artikel Redaksi or Paling Banyak Dibaca, Anambul Instagram, Penalis Podcast, Ajakan Menulis)
  * 5. Active Contributors strip
  *
  * @package Penalis_Theme
@@ -18,9 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$penalis_is_first_page = 1 === penalis_theme_current_paged();
-$penalis_hero_query    = $penalis_is_first_page ? penalis_theme_query_home_hero( 6 ) : null;
-$penalis_hero_ids      = ( $penalis_hero_query instanceof WP_Query && ! empty( $penalis_hero_query->posts ) )
+$penalis_is_first_page        = 1 === penalis_theme_current_paged();
+$penalis_editorial_author_ids = penalis_theme_editorial_author_ids();
+$penalis_hero_query           = $penalis_is_first_page ? penalis_theme_query_home_hero( 6 ) : null;
+$penalis_hero_ids             = ( $penalis_hero_query instanceof WP_Query && ! empty( $penalis_hero_query->posts ) )
 	? wp_list_pluck( $penalis_hero_query->posts, 'ID' )
 	: array();
 ?>
@@ -55,7 +56,11 @@ $penalis_hero_ids      = ( $penalis_hero_query instanceof WP_Query && ! empty( $
 			<aside class="pn-sidebar" aria-label="<?php esc_attr_e( 'Sidebar Editorial Beranda', 'penalis-theme' ); ?>">
 				<div class="pn-sidebar-sticky">
 					<?php
-					get_template_part( 'template-parts/home/popular-ranked' );
+					if ( $penalis_editorial_author_ids ) {
+						get_template_part( 'template-parts/home/editorial-feed', null, array( 'author_ids' => $penalis_editorial_author_ids ) );
+					} else {
+						get_template_part( 'template-parts/home/popular-ranked' );
+					}
 					get_template_part( 'template-parts/home/instagram-embed' );
 					get_template_part( 'template-parts/home/podcast-embed' );
 					get_template_part( 'template-parts/home/writer-cta' );

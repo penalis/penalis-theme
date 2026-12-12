@@ -24,6 +24,60 @@ function penalis_theme_current_paged() {
 }
 
 /**
+ * Keep unique IDs for existing users with the Author role.
+ *
+ * @param mixed $ids Submitted account IDs.
+ * @return int[]
+ */
+function penalis_theme_sanitize_editorial_author_ids( $ids ) {
+	if ( ! is_array( $ids ) ) {
+		return array();
+	}
+
+	return array_values(
+		array_filter(
+			wp_parse_id_list( $ids ),
+			static function ( $id ) {
+				$user = get_userdata( $id );
+				return $user && in_array( 'author', $user->roles, true );
+			}
+		)
+	);
+}
+
+/**
+ * Use the prior selection as the initial value of the checkbox group.
+ *
+ * @return int[]
+ */
+function penalis_theme_legacy_editorial_author_ids() {
+	return penalis_theme_sanitize_editorial_author_ids( array( get_theme_mod( 'penalis_home_editorial_author_id', 0 ) ) );
+}
+
+/**
+ * Return the shared selection for the homepage and editorial archive.
+ *
+ * @return int[]
+ */
+function penalis_theme_editorial_author_ids() {
+	$ids = get_theme_mod( 'penalis_home_editorial_author_ids', null );
+	return null === $ids ? penalis_theme_legacy_editorial_author_ids() : penalis_theme_sanitize_editorial_author_ids( $ids );
+}
+
+/**
+ * Keep the homepage community queries in the same order and author scope.
+ *
+ * @return array
+ */
+function penalis_theme_home_community_query_args() {
+	return array(
+		'author__not_in'      => penalis_theme_editorial_author_ids(),
+		'ignore_sticky_posts' => true,
+		'orderby'             => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+	);
+}
+
+/**
  * Number of newest posts reserved for the Homepage asymmetric hero (1 lead + 5 picks).
  *
  * @return int
@@ -33,7 +87,7 @@ function penalis_theme_home_hero_count() {
 }
 
 /**
- * Fetch the 6 latest published posts for the Homepage asymmetric hero (1 lead + 5 picks).
+ * Fetch the latest community posts for the homepage hero (1 lead + 5 picks by default).
  *
  * @param int|null $count Total hero posts (defaults to penalis_theme_home_hero_count()).
  * @return WP_Query
@@ -42,11 +96,10 @@ function penalis_theme_query_home_hero( $count = null ) {
 	$count = null === $count ? penalis_theme_home_hero_count() : absint( $count );
 
 	return new WP_Query(
-		array(
+		penalis_theme_home_community_query_args() + array(
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
 			'posts_per_page'      => $count,
-			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		)
 	);
@@ -76,7 +129,9 @@ function penalis_theme_adjust_home_main_query( WP_Query $query ) {
 	$per_page    = max( 1, (int) get_option( 'posts_per_page', 12 ) );
 	$paged       = max( 1, (int) $query->get( 'paged' ) );
 
-	$query->set( 'ignore_sticky_posts', true );
+	foreach ( penalis_theme_home_community_query_args() as $key => $value ) {
+		$query->set( $key, $value );
+	}
 	$query->set( 'posts_per_page', $per_page );
 	$query->set( 'offset', $hero_offset + ( ( $paged - 1 ) * $per_page ) );
 	$query->set( 'penalis_home_offset', $hero_offset );
@@ -125,15 +180,55 @@ function penalis_theme_query_latest_feed( $per_page = null, array $exclude_ids =
 	$paged       = penalis_theme_current_paged();
 
 	return new WP_Query(
-		array(
+		penalis_theme_home_community_query_args() + array(
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
 			'posts_per_page'      => $per_page,
 			'offset'              => $hero_offset + ( ( $paged - 1 ) * $per_page ),
-			'ignore_sticky_posts' => true,
 			'penalis_home_offset' => $hero_offset,
 		)
 	);
+}
+
+/**
+ * Fetch published posts from the selected editorial accounts.
+ *
+ * @param int[] $author_ids Selected editorial account IDs.
+ * @param int   $per_page   Number of posts per page.
+ * @param int   $page       Archive page number, or zero for the sidebar preview.
+ * @return WP_Query
+ */
+function penalis_theme_query_editorial( array $author_ids, $per_page, $page = 0 ) {
+	if ( empty( $author_ids ) ) {
+		return new WP_Query();
+	}
+
+	return new WP_Query(
+		array(
+			'post_type'           => 'post',
+			'post_status'         => 'publish',
+			'author__in'          => $author_ids,
+			'posts_per_page'      => $per_page,
+			'paged'               => max( 1, $page ),
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => 0 === $page,
+			'orderby'             => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		)
+	);
+}
+
+/**
+ * Return the public editorial archive URL when its WordPress page is ready.
+ *
+ * @return string
+ */
+function penalis_theme_editorial_archive_url() {
+	$page = get_page_by_path( 'artikel', OBJECT, 'page' );
+	if ( ! $page || 'publish' !== $page->post_status || 'template-editorial.php' !== get_page_template_slug( $page ) || '' !== $page->post_password ) {
+		return '';
+	}
+
+	return (string) get_permalink( $page );
 }
 
 /**

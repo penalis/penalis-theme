@@ -60,6 +60,7 @@ Run the syntax checks from the theme directory before committing or tagging.
 find . -name '*.php' -not -path './.git/*' -exec php -l {} +
 node --check assets/js/theme.js
 node --check assets/js/contact.js
+node --check assets/js/editorial-authors-control.js
 ```
 
 Before tagging a release, synchronize `Version` in `style.css`,

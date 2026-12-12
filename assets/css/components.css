@@ -599,7 +599,7 @@
 	overflow: hidden;
 }
 
-/* Ranked 01-05 Popular Sidebar */
+/* Homepage sidebar article lists */
 .pn-ranked-list {
 	list-style: none;
 	margin: 0;
@@ -654,6 +654,12 @@
 
 .pn-ranked-title a:hover {
 	color: var(--pn-accent);
+}
+
+.pn-editorial-feed-footer {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--pn-border);
 }
 
 /* Writer CTA Card */

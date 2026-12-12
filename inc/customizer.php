@@ -47,6 +47,16 @@ function penalis_theme_opt( $key ) {
 }
 
 /**
+ * Return the title used by the editorial sidebar and archive.
+ *
+ * @return string
+ */
+function penalis_theme_editorial_title() {
+	$title = trim( (string) get_theme_mod( 'penalis_editorial_title', '' ) );
+	return '' === $title ? __( 'Artikel Redaksi', 'penalis-theme' ) : $title;
+}
+
+/**
  * Register Customizer panels and controls.
  *
  * @param WP_Customize_Manager $wp_customize Customizer manager.
@@ -58,6 +68,65 @@ function penalis_theme_customize_register( $wp_customize ) {
 		array(
 			'title'    => __( 'Pengaturan Penalis Theme', 'penalis-theme' ),
 			'priority' => 30,
+		)
+	);
+
+	$wp_customize->add_section(
+		'penalis_home_editorial_section',
+		array(
+			'title' => __( 'Beranda: Artikel Redaksi', 'penalis-theme' ),
+			'panel' => 'penalis_theme_panel',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'penalis_editorial_title',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'penalis_editorial_title',
+		array(
+			'label'       => __( 'Judul', 'penalis-theme' ),
+			'description' => __( 'Judul ini tampil di sidebar beranda dan halaman arsip.', 'penalis-theme' ),
+			'section'     => 'penalis_home_editorial_section',
+			'type'        => 'text',
+			'input_attrs' => array( 'placeholder' => __( 'Artikel Redaksi', 'penalis-theme' ) ),
+		)
+	);
+
+	$editorial_authors = get_users(
+		array(
+			'role'    => 'author',
+			'orderby' => 'display_name',
+			'fields'  => array( 'ID', 'display_name', 'user_login' ),
+		)
+	);
+	$author_choices = array();
+	foreach ( $editorial_authors as $author ) {
+		$author_choices[ $author->ID ] = sprintf( '%s (%s)', $author->display_name, $author->user_login );
+	}
+
+	$wp_customize->add_setting(
+		'penalis_home_editorial_author_ids',
+		array(
+			'default'           => penalis_theme_legacy_editorial_author_ids(),
+			'sanitize_callback' => 'penalis_theme_sanitize_editorial_author_ids',
+		)
+	);
+	require_once PENALIS_THEME_DIR . 'inc/class-editorial-authors-control.php';
+	$wp_customize->add_control(
+		new Penalis_Theme_Editorial_Authors_Control(
+			$wp_customize,
+			'penalis_home_editorial_author_ids',
+			array(
+				'label'       => __( 'Akun Redaksi', 'penalis-theme' ),
+				'description' => __( 'Centang akun Author untuk menampilkan artikelnya di sidebar dan arsip. Artikel dari akun terpilih dikecualikan dari Hero dan Jelajahi Karya.', 'penalis-theme' ),
+				'section'     => 'penalis_home_editorial_section',
+				'choices'     => $author_choices,
+			)
 		)
 	);
 

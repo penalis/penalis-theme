@@ -39,6 +39,8 @@ The theme uses Plus Jakarta Sans and includes Indonesian interface copy.
 3. If you use a static homepage, select it under **Settings → Reading** and leave its page template set to **Default**.
 4. Under **Appearance → Menus**, assign menus to the header, mobile drawer, and footer.
 5. Open **Appearance → Customize → Pengaturan Penalis Theme** to configure the footer, contact links, team members, and podcast embed.
+6. Under **Beranda: Artikel Redaksi → Akun Redaksi**, check the Author accounts whose posts should appear in the editorial sidebar and be excluded from the homepage hero and **Jelajahi Karya**. Use **Judul** to set the sidebar and archive heading.
+7. To enable **Lihat Semua**, publish a public page with the slug `artikel` and the **Artikel Redaksi** template. It lists all selected accounts' published articles with pagination.
 
 Use pretty permalinks. To set up an About or Contact page, create a page in the
 WordPress block editor and select the **Tentang Penalis** or **Kontak Kami**
