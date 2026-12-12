@@ -449,6 +449,10 @@ html[data-theme="dark"] .pn-theme-icon-sun {
 	align-items: stretch;
 }
 
+.pn-layout-split > .pn-content-col:only-child {
+	grid-column: 1 / -1;
+}
+
 .pn-content-col,
 .pn-home-primary {
 	min-width: 0;

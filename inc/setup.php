@@ -62,7 +62,7 @@ function penalis_theme_widgets_init() {
 		array(
 			'name'          => __( 'Sidebar Kanan (Tambahan)', 'penalis-theme' ),
 			'id'            => 'penalis-sidebar',
-			'description'   => __( 'Widget opsional yang tampil di bawah daftar artikel acak pada sidebar kanan.', 'penalis-theme' ),
+			'description'   => __( 'Widget tambahan untuk sidebar kanan. Pencarian tersedia di header dan footer.', 'penalis-theme' ),
 			'before_widget' => '<section id="%1$s" class="pn-widget pn-card %2$s">',
 			'after_widget'  => '</section>',
 			'before_title'  => '<h2 class="pn-widget-title">',
@@ -71,6 +71,33 @@ function penalis_theme_widgets_init() {
 	);
 }
 add_action( 'widgets_init', 'penalis_theme_widgets_init' );
+
+/**
+ * Hide the core Search widget in the public Penalis sidebar.
+ *
+ * @param array $sidebars_widgets Widgets by sidebar ID.
+ * @return array
+ */
+function penalis_theme_filter_sidebar_widgets( $sidebars_widgets ) {
+	if ( isset( $sidebars_widgets['penalis-sidebar'] ) ) {
+		$sidebars_widgets['penalis-sidebar'] = array_values(
+			array_filter(
+				$sidebars_widgets['penalis-sidebar'],
+				static function ( $widget_id ) {
+					return ! str_starts_with( $widget_id, 'search-' );
+				}
+			)
+		);
+	}
+
+	return $sidebars_widgets;
+}
+add_action(
+	'template_redirect',
+	static function () {
+		add_filter( 'sidebars_widgets', 'penalis_theme_filter_sidebar_widgets' );
+	}
+);
 
 /**
  * Preserve active menu assignments when switching from Atlas / Atlas Child.

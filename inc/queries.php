@@ -258,23 +258,34 @@ function penalis_theme_query_popular_ranked( $count = 5 ) {
 }
 
 /**
- * Fetch 8 rotating editorial picks for the right sticky sidebar on Single/Archive/Search.
+ * Fetch published posts from the current post's primary category.
  *
- * @param int $count      Number of items.
- * @param int $exclude_id Optional current post ID to omit.
+ * @param int $post_id Current post ID.
+ * @param int $count   Maximum number of related posts.
  * @return WP_Query
  */
-function penalis_theme_query_sidebar_random( $count = 8, $exclude_id = 0 ) {
-	$count      = absint( $count );
-	$exclude_id = absint( $exclude_id );
-	$cache_key  = 'pn_sidebar_rand_ids_v1';
-	$pool_ids   = get_transient( $cache_key );
+function penalis_theme_query_sidebar_related( $post_id, $count = 8 ) {
+	$post_id = absint( $post_id );
+	$count   = absint( $count );
+	if ( ! $post_id || ! $count ) {
+		return new WP_Query();
+	}
 
-	if ( ! is_array( $pool_ids ) || empty( $pool_ids ) ) {
+	$category = penalis_theme_get_primary_category( $post_id );
+	if ( ! $category ) {
+		return new WP_Query();
+	}
+
+	$category_ids = array( (int) $category->term_id );
+	$cache_key    = 'pn_sidebar_related_ids_' . $category->term_id;
+	$pool_ids     = get_transient( $cache_key );
+
+	if ( ! is_array( $pool_ids ) ) {
 		$pool_ids = get_posts(
 			array(
 				'post_type'           => 'post',
 				'post_status'         => 'publish',
+				'category__in'        => $category_ids,
 				'posts_per_page'      => 24,
 				'orderby'             => 'rand',
 				'fields'              => 'ids',
@@ -282,41 +293,22 @@ function penalis_theme_query_sidebar_random( $count = 8, $exclude_id = 0 ) {
 				'no_found_rows'       => true,
 			)
 		);
-		if ( is_array( $pool_ids ) && ! empty( $pool_ids ) ) {
-			set_transient( $cache_key, $pool_ids, 10 * MINUTE_IN_SECONDS );
-		}
+		set_transient( $cache_key, $pool_ids, 10 * MINUTE_IN_SECONDS );
 	}
 
-	$picked = array_values(
-		array_filter(
-			(array) $pool_ids,
-			static function ( $id ) use ( $exclude_id ) {
-				return (int) $id !== $exclude_id;
-			}
-		)
-	);
-	$picked = array_slice( $picked, 0, $count );
-
-	if ( ! empty( $picked ) ) {
-		return new WP_Query(
-			array(
-				'post_type'           => 'post',
-				'post_status'         => 'publish',
-				'post__in'            => $picked,
-				'orderby'             => 'post__in',
-				'posts_per_page'      => $count,
-				'ignore_sticky_posts' => true,
-				'no_found_rows'       => true,
-			)
-		);
+	$picked = array_values( array_diff( $pool_ids, array( $post_id ) ) );
+	if ( empty( $picked ) ) {
+		return new WP_Query();
 	}
 
 	return new WP_Query(
 		array(
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
+			'category__in'        => $category_ids,
+			'post__in'            => $picked,
+			'orderby'             => 'post__in',
 			'posts_per_page'      => $count,
-			'post__not_in'        => $exclude_id ? array( $exclude_id ) : array(),
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		)

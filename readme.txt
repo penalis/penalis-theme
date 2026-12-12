@@ -21,6 +21,7 @@ Indonesian literary community.
 * Editorial homepage with a lead story, recent posts, category links, and a sidebar.
 * The active writers section ranks up to six community writers by published works in the last 30 days, excluding editorial accounts and suspended accounts.
 * Article layouts with featured images, author profiles, and comments.
+* On single posts, **Tulisan Lainnya** shows up to eight articles from the current post's primary category. The sidebar hides the core WordPress Search widget.
 * Responsive navigation with desktop dropdowns, a mobile drawer, and site search.
 * Light and dark modes with support for system preferences and a theme toggle.
 * About and Contact templates with a team directory and an email form.

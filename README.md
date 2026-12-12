@@ -42,6 +42,9 @@ mail.
   publication breaks ranking ties. Accounts with the `author` role and
   suspended accounts are excluded.
 - **Article layouts** with featured images, author profiles, and comments.
+  The **Tulisan Lainnya** sidebar on single posts shows up to eight articles
+  from the current post's primary category. The public sidebar hides the core
+  WordPress Search widget. Search remains available in the header and footer.
 - **Responsive navigation** with desktop dropdowns, a mobile drawer, and site search.
 - **Light and dark modes** with support for system preferences and a theme toggle.
 - **Built-in page templates** for an About page with a team directory and a
