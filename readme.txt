@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,13 @@ The theme validates attachments, stages them temporarily for delivery, and
 cleans up the staged files after WordPress mail completes.
 
 == Changelog ==
+
+= 1.4.0 =
+
+* Add a configurable editorial feed for selected Author accounts and a paginated `/artikel/` archive template. Separate editorial posts from the homepage community feed and show categories and views in the editorial sidebar.
+* Rank active community writers by published works in the last 30 days and place the directory link below the ranking on mobile.
+* Limit related posts to the current post's primary category and show them only on single posts. Hide the duplicate Search widget in the public sidebar.
+* Update GitHub links to the Penalis organization.
 
 = 1.3.0 =
 * Add optional Simple Cloudflare Turnstile verification to the contact form.
