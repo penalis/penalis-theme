@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage Section 5: "Penulis Aktif Teratas" (#1-#6 ranked editorial list).
+ * Homepage Section 5: Community writers ranked by their past 30 days of work.
  *
  * Desktop renders vertically across 2 columns (#1-#3 left, #4-#6 right) with
  * razor-straight dividers on `<li>` and rounded hover states on inner `<a>`.
@@ -18,16 +18,17 @@ if ( empty( $penalis_contributors ) ) {
 }
 
 $penalis_authors_url = penalis_theme_community_url( 'authors' );
+$penalis_authors_cta = __( 'Lihat semua penulis', 'penalis-theme' );
 $penalis_has_badge   = class_exists( 'Penalis_Authors' ) && method_exists( 'Penalis_Authors', 'verified_badge_html' );
 ?>
-<section class="pn-home-contributors pn-card" aria-label="<?php esc_attr_e( 'Penulis Aktif Teratas', 'penalis-theme' ); ?>">
+<section class="pn-home-contributors pn-card" aria-labelledby="pn-home-contributors-heading">
 	<div class="pn-section-head">
 		<div>
-			<h2 class="pn-section-title"><?php esc_html_e( 'Penulis Aktif Teratas', 'penalis-theme' ); ?></h2>
+			<h2 id="pn-home-contributors-heading" class="pn-section-title"><?php esc_html_e( 'Penulis Aktif 30 Hari Terakhir', 'penalis-theme' ); ?></h2>
 			<p class="pn-section-sub"><?php esc_html_e( 'Berdasarkan jumlah karya terbit', 'penalis-theme' ); ?></p>
 		</div>
-		<a class="pn-section-more" href="<?php echo esc_url( $penalis_authors_url ); ?>">
-			<?php esc_html_e( 'Lihat semua →', 'penalis-theme' ); ?>
+		<a class="pn-section-more pn-contributors-more" href="<?php echo esc_url( $penalis_authors_url ); ?>">
+			<?php echo esc_html( $penalis_authors_cta ); ?> <span aria-hidden="true">→</span>
 		</a>
 	</div>
 
@@ -86,4 +87,9 @@ $penalis_has_badge   = class_exists( 'Penalis_Authors' ) && method_exists( 'Pena
 			</li>
 		<?php endforeach; ?>
 	</ol>
+	<div class="pn-section-footer pn-contributors-footer">
+		<a class="pn-section-more" href="<?php echo esc_url( $penalis_authors_url ); ?>">
+			<?php echo esc_html( $penalis_authors_cta ); ?> <span aria-hidden="true">→</span>
+		</a>
+	</div>
 </section>

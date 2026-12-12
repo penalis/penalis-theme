@@ -19,7 +19,7 @@ $penalis_editorial_archive_url = penalis_theme_editorial_archive_url();
 $penalis_editorial_title       = penalis_theme_editorial_title();
 $penalis_editorial_cta_label   = sprintf(
 	/* translators: %s: Editorial archive title. */
-	__( 'Lihat semua di %s', 'penalis-theme' ),
+	__( 'Lihat semua artikel di %s', 'penalis-theme' ),
 	$penalis_editorial_title
 );
 ?>
@@ -38,9 +38,9 @@ $penalis_editorial_cta_label   = sprintf(
 		<?php wp_reset_postdata(); ?>
 	</ul>
 	<?php if ( $penalis_editorial_archive_url ) : ?>
-		<div class="pn-editorial-feed-footer">
+		<div class="pn-section-footer">
 			<a class="pn-section-more" href="<?php echo esc_url( $penalis_editorial_archive_url ); ?>" aria-label="<?php echo esc_attr( $penalis_editorial_cta_label ); ?>">
-				<?php esc_html_e( 'Lihat Semua', 'penalis-theme' ); ?> <span aria-hidden="true">→</span>
+				<?php esc_html_e( 'Lihat semua artikel', 'penalis-theme' ); ?> <span aria-hidden="true">→</span>
 			</a>
 		</div>
 	<?php endif; ?>

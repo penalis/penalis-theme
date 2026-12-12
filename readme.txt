@@ -19,6 +19,7 @@ Indonesian literary community.
 = Features =
 
 * Editorial homepage with a lead story, recent posts, category links, and a sidebar.
+* The active writers section ranks up to six community writers by published works in the last 30 days, excluding editorial accounts and suspended accounts.
 * Article layouts with featured images, author profiles, and comments.
 * Responsive navigation with desktop dropdowns, a mobile drawer, and site search.
 * Light and dark modes with support for system preferences and a theme toggle.
@@ -40,7 +41,7 @@ The theme uses Plus Jakarta Sans and includes Indonesian interface copy.
 4. Under **Appearance → Menus**, assign menus to the header, mobile drawer, and footer.
 5. Open **Appearance → Customize → Pengaturan Penalis Theme** to configure the footer, contact links, team members, and podcast embed.
 6. Under **Beranda: Artikel Redaksi → Akun Redaksi**, check the Author accounts whose posts should appear in the editorial sidebar and be excluded from the homepage hero and **Jelajahi Karya**. Use **Judul** to set the sidebar and archive heading.
-7. To enable **Lihat Semua**, publish a public page with the slug `artikel` and the **Artikel Redaksi** template. It lists all selected accounts' published articles with pagination.
+7. To enable **Lihat semua artikel**, publish a public page with the slug `artikel` and the **Artikel Redaksi** template. It lists all selected accounts' published articles with pagination.
 
 Use pretty permalinks. To set up an About or Contact page, create a page in the
 WordPress block editor and select the **Tentang Penalis** or **Kontak Kami**

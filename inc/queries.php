@@ -365,50 +365,74 @@ function penalis_theme_get_open_event() {
 }
 
 /**
- * Retrieve top active writers/contributors for the Homepage contributors strip.
- *
- * Uses Penalis_Authors::query_authors() when available, with a standard WP fallback.
+ * Rank community writers by works published in the last 30 days.
  *
  * @param int $limit Number of contributors.
  * @return array<int,array<string,mixed>>
  */
 function penalis_theme_get_featured_contributors( $limit = 6 ) {
-	$limit = absint( $limit );
+	global $wpdb;
 
-	if ( class_exists( 'Penalis_Authors' ) && method_exists( 'Penalis_Authors', 'query_authors' ) ) {
-		$result = Penalis_Authors::query_authors(
-			array(
-				'per_page' => $limit,
-				'page'     => 1,
-			)
-		);
-		if ( is_array( $result ) && ! empty( $result['items'] ) && is_array( $result['items'] ) ) {
-			return array_slice( $result['items'], 0, $limit );
-		}
+	$limit = absint( $limit );
+	if ( 0 === $limit ) {
+		return array();
+	}
+
+	$now  = current_datetime();
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT post_author, COUNT(*) AS post_count
+			FROM {$wpdb->posts}
+			WHERE post_type = 'post' AND post_status = 'publish'
+			AND post_date BETWEEN %s AND %s
+			GROUP BY post_author
+			ORDER BY post_count DESC, MAX(post_date) DESC, post_author ASC",
+			$now->modify( '-30 days' )->format( 'Y-m-d H:i:s' ),
+			$now->format( 'Y-m-d H:i:s' )
+		)
+	);
+	if ( empty( $rows ) ) {
+		return array();
 	}
 
 	$users = get_users(
 		array(
-			'has_published_posts' => array( 'post' ),
-			'orderby'             => 'post_count',
-			'order'               => 'DESC',
-			'number'              => $limit,
+			'include'  => array_column( $rows, 'post_author' ),
+			'role__in' => array( 'penalis_writer', 'contributor' ),
 		)
 	);
+	$users_by_id = array_column( $users, null, 'ID' );
 
-	$items = array();
-	foreach ( $users as $user ) {
-		if ( ! $user instanceof WP_User ) {
+	$has_platform_policy = is_callable( array( 'Penalis_Policy', 'is_public_author_eligible' ) ) && is_callable( array( 'Penalis_Account_Status', 'get_status' ) );
+	$has_platform_avatar = is_callable( array( 'Penalis_Avatar', 'get_url' ) );
+	$has_platform_badge  = is_callable( array( 'Penalis_Authors', 'is_user_verified' ) );
+	$items               = array();
+	foreach ( $rows as $row ) {
+		$user_id = (int) $row->post_author;
+		$user    = $users_by_id[ $user_id ] ?? null;
+		if ( ! $user || in_array( 'author', $user->roles, true ) ) {
 			continue;
 		}
+
+		$post_count = (int) $row->post_count;
+		$eligible   = $has_platform_policy
+			? Penalis_Policy::is_public_author_eligible( $user->roles, Penalis_Account_Status::get_status( $user_id ), $post_count )
+			: 'suspended' !== get_user_meta( $user_id, '_penalis_account_status', true );
+		if ( ! $eligible ) {
+			continue;
+		}
+
 		$items[] = array(
-			'id'          => (int) $user->ID,
+			'id'          => $user_id,
 			'displayName' => (string) $user->display_name,
-			'avatarUrl'   => (string) get_avatar_url( $user->ID, array( 'size' => 96 ) ),
-			'authorUrl'   => (string) get_author_posts_url( $user->ID ),
-			'postCount'   => (int) count_user_posts( $user->ID, 'post', true ),
-			'isVerified'  => false,
+			'avatarUrl'   => $has_platform_avatar ? Penalis_Avatar::get_url( $user_id ) : (string) get_avatar_url( $user_id, array( 'size' => 96 ) ),
+			'authorUrl'   => (string) get_author_posts_url( $user_id, $user->user_nicename ),
+			'postCount'   => $post_count,
+			'isVerified'  => $has_platform_badge && Penalis_Authors::is_user_verified( $user_id ),
 		);
+		if ( count( $items ) === $limit ) {
+			break;
+		}
 	}
 
 	return $items;

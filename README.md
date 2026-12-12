@@ -23,7 +23,7 @@ Requires WordPress 6.4 or later, PHP 8.2 or later, and pretty permalinks.
    posts. The homepage hero and **Jelajahi Karya** exclude posts from these
    accounts. With no accounts selected, the homepage shows **Paling Banyak Dibaca**.
    Use **Judul** in the same section to set the sidebar and archive heading.
-7. To enable **Lihat Semua**, publish a public page titled **Artikel Redaksi**
+7. To enable **Lihat semua artikel**, publish a public page titled **Artikel Redaksi**
    with the slug `artikel` and the **Artikel Redaksi** page template.
    The page lists published articles from the selected accounts with pagination.
 
@@ -36,6 +36,10 @@ mail.
 
 - **Editorial homepage** with a lead story, recent posts, category links, and a
   sidebar for editorial content.
+- **Active community writers** ranks up to six eligible `penalis_writer` and
+  `contributor` accounts by works published in the last 30 days. The latest
+  publication breaks ranking ties. Accounts with the `author` role and
+  suspended accounts are excluded.
 - **Article layouts** with featured images, author profiles, and comments.
 - **Responsive navigation** with desktop dropdowns, a mobile drawer, and site search.
 - **Light and dark modes** with support for system preferences and a theme toggle.

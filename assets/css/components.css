@@ -83,6 +83,12 @@
 	text-decoration: underline;
 }
 
+.pn-section-footer {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--pn-border);
+}
+
 /* Category Pills & Metadata */
 .pn-cat-pills {
 	display: flex;
@@ -656,12 +662,6 @@
 	color: var(--pn-accent);
 }
 
-.pn-editorial-feed-footer {
-	margin-top: 16px;
-	padding-top: 12px;
-	border-top: 1px solid var(--pn-border);
-}
-
 /* Writer CTA Card */
 .pn-writer-cta {
 	padding: 22px;
@@ -692,7 +692,7 @@
 }
 
 /* ==========================================================================
-   Konsep 1 — Section 5: "Penulis Aktif Teratas" (#1-#6 Ranked Editorial List)
+   Konsep 1 — Section 5: Ranked community writers (#1–#6)
    ========================================================================== */
 .pn-contributors-list {
 	list-style: none;
@@ -703,6 +703,10 @@
 	grid-template-rows: repeat(3, auto);
 	grid-auto-flow: column;
 	column-gap: 32px;
+}
+
+.pn-contributors-footer {
+	display: none;
 }
 
 .pn-contrib-item {
@@ -1160,6 +1164,14 @@ html[data-theme="dark"] .pn-search-submit:hover {
 }
 
 @media (max-width: 767px) {
+	.pn-contributors-more {
+		display: none;
+	}
+
+	.pn-contributors-footer {
+		display: block;
+	}
+
 	.pn-contributors-list {
 		grid-template-columns: 1fr;
 		grid-template-rows: none;
