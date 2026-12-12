@@ -71,7 +71,7 @@ $penalis_lead  = array_shift( $penalis_posts );
 						</a>
 						<div class="pn-mag-pick__body">
 							<?php if ( $penalis_primary_cat instanceof WP_Term ) : ?>
-								<a class="pn-mag-pick__cat" href="<?php echo esc_url( get_category_link( $penalis_primary_cat->term_id ) ); ?>">
+								<a class="pn-category-link" href="<?php echo esc_url( get_category_link( $penalis_primary_cat->term_id ) ); ?>">
 									<?php echo esc_html( $penalis_primary_cat->name ); ?>
 								</a>
 							<?php endif; ?>

@@ -27,11 +27,19 @@ $penalis_editorial_cta_label   = sprintf(
 	<h2 id="pn-editorial-heading" class="pn-widget-title"><?php echo esc_html( $penalis_editorial_title ); ?></h2>
 	<ul class="pn-ranked-list" role="list">
 		<?php while ( $penalis_editorial->have_posts() ) : ?>
-			<?php $penalis_editorial->the_post(); ?>
+			<?php
+			$penalis_editorial->the_post();
+			$penalis_primary_cat = penalis_theme_get_primary_category();
+			?>
 			<li class="pn-ranked-item">
 				<div class="pn-ranked-body">
+					<?php if ( $penalis_primary_cat instanceof WP_Term ) : ?>
+						<a class="pn-category-link" href="<?php echo esc_url( get_category_link( $penalis_primary_cat->term_id ) ); ?>">
+							<?php echo esc_html( $penalis_primary_cat->name ); ?>
+						</a>
+					<?php endif; ?>
 					<h3 class="pn-ranked-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
-					<?php penalis_theme_post_meta( array( 'author' => count( $penalis_editorial_author_ids ) > 1, 'views' => false ) ); ?>
+					<?php penalis_theme_post_meta( array( 'author' => count( $penalis_editorial_author_ids ) > 1 ) ); ?>
 				</div>
 			</li>
 		<?php endwhile; ?>

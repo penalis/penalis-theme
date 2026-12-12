@@ -20,8 +20,9 @@ Requires WordPress 6.4 or later, PHP 8.2 or later, and pretty permalinks.
    footer, contact links, team members, and podcast embed.
 6. Under **Beranda: Artikel Redaksi → Akun Redaksi**, check the Author accounts
    that publish editorial articles. The sidebar shows their five latest published
-   posts. The homepage hero and **Jelajahi Karya** exclude posts from these
-   accounts. With no accounts selected, the homepage shows **Paling Banyak Dibaca**.
+   posts with their primary category, publication date, and view count. The
+   homepage hero and **Jelajahi Karya** exclude posts from these accounts. With no
+   accounts selected, the homepage shows **Paling Banyak Dibaca**.
    Use **Judul** in the same section to set the sidebar and archive heading.
 7. To enable **Lihat semua artikel**, publish a public page titled **Artikel Redaksi**
    with the slug `artikel` and the **Artikel Redaksi** page template.

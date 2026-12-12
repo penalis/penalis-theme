@@ -290,7 +290,7 @@
 	flex: 1 1 auto;
 }
 
-.pn-mag-pick__cat {
+.pn-category-link {
 	display: inline-block;
 	margin-bottom: 3px;
 	font-size: 0.75rem;
@@ -298,7 +298,7 @@
 	color: var(--pn-accent);
 }
 
-.pn-mag-pick__cat:hover {
+.pn-category-link:hover {
 	text-decoration: underline;
 }
 
