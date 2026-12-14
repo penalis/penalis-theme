@@ -60,24 +60,29 @@ The theme uses Plus Jakarta Sans and includes Indonesian interface copy.
 - **`penalis-platform` and `penalis-event`** together add a homepage announcement
   while event registration is open.
 
-## Development
+## Development & Quality Checks
 
-Clone the repository into your WordPress installation's `wp-content/themes`
-directory and activate the theme. The theme uses PHP, CSS, and vanilla
-JavaScript with no build step.
-
-Run the syntax checks from the theme directory. Node.js is used for JavaScript
-syntax checks during development.
+Clone the repository into your WordPress installation's `wp-content/themes/` directory and activate **Penalis Theme**. The theme uses pure PHP, CSS, and vanilla JavaScript with no frontend build step.
 
 ```bash
-find . -name '*.php' -not -path './.git/*' -exec php -l {} +
-node --check assets/js/theme.js
-node --check assets/js/contact.js
-node --check assets/js/editorial-authors-control.js
+# Install WPCS dev tooling (PHPCS)
+composer install
+
+# Run WordPress Coding Standards + unit tests
+composer check
+
+# PHP syntax lint across shipped & test PHP files
+find . -name '*.php' -not -path './.git/*' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+# Vanilla JS syntax checks & deploy script syntax
+node --check assets/js/theme.js assets/js/contact.js assets/js/editorial-authors-control.js
+bash -n scripts/deploy-release.sh
 ```
 
-See [the WordPress readme](readme.txt) for the changelog and
-[the repository guide](AGENTS.md) for the theme architecture and development conventions.
+## Documentation
+
+- [**AI Agent & Architecture Guide**](AGENTS.md) — directory layout, CSS token contract, plugin integration guards, security invariants, and verification gates.
+- [**Changelog**](readme.txt) — release history in WordPress `readme.txt` format.
 
 ## License
 
