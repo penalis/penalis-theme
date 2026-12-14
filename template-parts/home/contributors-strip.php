@@ -52,7 +52,11 @@ $penalis_has_badge   = class_exists( 'Penalis_Authors' ) && method_exists( 'Pena
 			?>
 			<li class="pn-contrib-item">
 				<a class="pn-contrib-row" href="<?php echo esc_url( $a_url ); ?>">
-					<span class="<?php echo esc_attr( $rank_class ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Peringkat %d', 'penalis-theme' ), $penalis_rank ) ); ?>">
+					<?php
+					/* translators: %d: contributor rank number */
+					$rank_label = sprintf( __( 'Peringkat %d', 'penalis-theme' ), $penalis_rank );
+					?>
+					<span class="<?php echo esc_attr( $rank_class ); ?>" aria-label="<?php echo esc_attr( $rank_label ); ?>">
 						#<?php echo esc_html( (string) $penalis_rank ); ?>
 					</span>
 					<span class="pn-contrib-avatar">

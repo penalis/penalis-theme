@@ -37,4 +37,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Fires after single article content and tags inside the main article card.
  */
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared ecosystem hook implemented by penalis-platform.
 do_action( 'penalis_after_article_content' );

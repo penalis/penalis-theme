@@ -31,10 +31,10 @@ $penalis_count      = count( $penalis_quotes );
 	<div class="pn-quotes-grid pn-quotes-grid--<?php echo esc_attr( (string) min( 3, $penalis_count ) ); ?>">
 		<?php foreach ( $penalis_quotes as $penalis_q ) : ?>
 			<?php
-			$q_text     = (string) ( $penalis_q['text'] ?? '' );
-			$q_author   = (string) ( $penalis_q['displayName'] ?? '' );
-			$q_url      = (string) ( $penalis_q['authorUrl'] ?? '' );
-			$q_avatar   = (string) ( $penalis_q['avatarUrl'] ?? '' );
+			$q_text    = (string) ( $penalis_q['text'] ?? '' );
+			$q_author  = (string) ( $penalis_q['displayName'] ?? '' );
+			$q_url     = (string) ( $penalis_q['authorUrl'] ?? '' );
+			$q_avatar  = (string) ( $penalis_q['avatarUrl'] ?? '' );
 			$q_created = (int) ( $penalis_q['createdAt'] ?? 0 );
 			$q_time    = ( $q_created > 0 && class_exists( 'Penalis_Daily_Quotes' ) && method_exists( 'Penalis_Daily_Quotes', 'format_relative_time' ) )
 				? (string) Penalis_Daily_Quotes::format_relative_time( $q_created )

@@ -89,6 +89,7 @@ if ( post_password_required() || ( ! have_comments() && ! comments_open() ) ) {
 			'title_reply_before'   => '<h3 id="reply-title" class="pn-comment-reply-title">',
 			'title_reply_after'    => '</h3>',
 			'title_reply'          => esc_html__( 'Berikan Komentar', 'penalis-theme' ),
+			/* translators: %s: comment author display name */
 			'title_reply_to'       => esc_html__( 'Balas komentar %s', 'penalis-theme' ),
 			'cancel_reply_link'    => esc_html__( 'Batalkan balasan', 'penalis-theme' ),
 			'comment_notes_before' => '<p class="comment-notes">' . wp_kses(
@@ -97,6 +98,7 @@ if ( post_password_required() || ( ! have_comments() && ! comments_open() ) ) {
 			) . '</p>',
 			'label_submit'         => esc_html__( 'Kirim Komentar', 'penalis-theme' ),
 			'class_submit'         => 'pn-btn-primary',
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress filter.
 			'fields'               => apply_filters( 'comment_form_default_fields', $penalis_fields ),
 			'comment_field'        => sprintf(
 				'<p class="comment-form-comment"><label for="comment" class="screen-reader-text">%1$s</label><textarea id="comment" name="comment" placeholder="%1$s *" cols="45" rows="6" maxlength="65525" required="required"></textarea></p>',

@@ -18,7 +18,7 @@ if ( ! is_array( $penalis_event ) ) {
 
 $ev_series = trim( (string) ( $penalis_event['seriesName'] ?? '' ) );
 $ev_name   = trim( (string) ( $penalis_event['name'] ?? '' ) );
-$ev_title  = ( '' !== $ev_series && '' !== $ev_name ) ? ( $ev_series . ' — ' . $ev_name ) : ( $ev_name ?: $ev_series );
+$ev_title  = ( '' !== $ev_series && '' !== $ev_name ) ? ( $ev_series . ' — ' . $ev_name ) : ( '' !== $ev_name ? $ev_name : $ev_series );
 $ev_url    = (string) ( $penalis_event['url'] ?? '' );
 $ev_date   = trim( (string) ( $penalis_event['dateLabel'] ?? '' ) );
 $ev_time   = trim( (string) ( $penalis_event['timeLabel'] ?? '' ) );
@@ -27,8 +27,10 @@ $ev_seats  = (int) ( $penalis_event['remainingSeats'] ?? 0 );
 $ev_cap    = max( 1, (int) ( $penalis_event['capacity'] ?? 1 ) );
 
 $ev_meta_parts = array_filter( array( $ev_date, $ev_time, $ev_venue ) );
+/* translators: %s: event title */
+$ev_section_label = sprintf( __( 'Pengumuman event: %s', 'penalis-theme' ), $ev_title );
 ?>
-<section class="pn-home-event" aria-label="<?php echo esc_attr( sprintf( __( 'Pengumuman event: %s', 'penalis-theme' ), $ev_title ) ); ?>">
+<section class="pn-home-event" aria-label="<?php echo esc_attr( $ev_section_label ); ?>">
 	<div class="pn-home-event__body">
 		<div class="pn-home-event__eyebrow">
 			<span class="pn-home-event__kicker"><?php esc_html_e( 'Event Penalis Selanjutnya', 'penalis-theme' ); ?></span>
@@ -44,11 +46,13 @@ $ev_meta_parts = array_filter( array( $ev_date, $ev_time, $ev_venue ) );
 			<?php endif; ?>
 			<strong class="pn-home-event__seats">
 				<?php
-				printf(
-					/* translators: 1: remaining seats, 2: total capacity */
-					esc_html__( 'Tersisa %1$d dari %2$d slot', 'penalis-theme' ),
-					$ev_seats,
-					$ev_cap
+				echo esc_html(
+					sprintf(
+						/* translators: 1: remaining seats, 2: total capacity */
+						__( 'Tersisa %1$d dari %2$d slot', 'penalis-theme' ),
+						$ev_seats,
+						$ev_cap
+					)
 				);
 				?>
 			</strong>

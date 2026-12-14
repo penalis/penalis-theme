@@ -19,15 +19,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function penalis_theme_opt( $key ) {
 	$defaults = array(
-		'ga4_measurement_id' => 'G-GZCZ2HDCER',
-		'footer_about'       => 'Platform pegiat literasi yang membawa semangat kebermanfaatan dengan memberi inspirasi dan gagasan melalui karya tulis yang dirayakan.',
-		'footer_phone'       => '+62 897-7797-650',
-		'footer_instagram'   => 'penaliscom',
-		'editorial_email'    => 'redaktur@penalis.com',
-		'footer_email'       => 'admin@penalis.com',
-		'footer_copyright'   => 'Copyright © 2021-{year} Penalis Komunitas Seni',
-		'footer_subcopy'     => 'All Rights Reserved',
-		'show_footer_badges' => true,
+		'ga4_measurement_id'              => 'G-GZCZ2HDCER',
+		'footer_about'                    => 'Platform pegiat literasi yang membawa semangat kebermanfaatan dengan memberi inspirasi dan gagasan melalui karya tulis yang dirayakan.',
+		'footer_phone'                    => '+62 897-7797-650',
+		'footer_instagram'                => 'penaliscom',
+		'editorial_email'                 => 'redaktur@penalis.com',
+		'footer_email'                    => 'admin@penalis.com',
+		'footer_copyright'                => 'Copyright © 2021-{year} Penalis Komunitas Seni',
+		'footer_subcopy'                  => 'All Rights Reserved',
+		'show_footer_badges'              => true,
 		'podcast_heading'                 => 'Penalis Podcast',
 		'podcast_title'                   => 'Dua Generasi, Satu Resah Perihal Puisi dan Kehidupan',
 		'podcast_youtube_id'              => 'QcDiz_VK2gA',
@@ -104,7 +104,7 @@ function penalis_theme_customize_register( $wp_customize ) {
 			'fields'  => array( 'ID', 'display_name', 'user_login' ),
 		)
 	);
-	$author_choices = array();
+	$author_choices    = array();
 	foreach ( $editorial_authors as $author ) {
 		$author_choices[ $author->ID ] = sprintf( '%s (%s)', $author->display_name, $author->user_login );
 	}

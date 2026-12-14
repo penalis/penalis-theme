@@ -73,7 +73,10 @@ function penalis_theme_home_community_query_args() {
 	return array(
 		'author__not_in'      => penalis_theme_editorial_author_ids(),
 		'ignore_sticky_posts' => true,
-		'orderby'             => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		'orderby'             => array(
+			'date' => 'DESC',
+			'ID'   => 'DESC',
+		),
 	);
 }
 
@@ -97,10 +100,10 @@ function penalis_theme_query_home_hero( $count = null ) {
 
 	return new WP_Query(
 		penalis_theme_home_community_query_args() + array(
-			'post_type'           => 'post',
-			'post_status'         => 'publish',
-			'posts_per_page'      => $count,
-			'no_found_rows'       => true,
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => $count,
+			'no_found_rows'  => true,
 		)
 	);
 }
@@ -212,7 +215,10 @@ function penalis_theme_query_editorial( array $author_ids, $per_page, $page = 0 
 			'paged'               => max( 1, $page ),
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => 0 === $page,
-			'orderby'             => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+			'orderby'             => array(
+				'date' => 'DESC',
+				'ID'   => 'DESC',
+			),
 		)
 	);
 }
@@ -376,7 +382,8 @@ function penalis_theme_get_featured_contributors( $limit = 6 ) {
 		return array();
 	}
 
-	$now  = current_datetime();
+	$now = current_datetime();
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- 30-day contributor aggregation over indexed post_date.
 	$rows = $wpdb->get_results(
 		$wpdb->prepare(
 			"SELECT post_author, COUNT(*) AS post_count
@@ -393,7 +400,7 @@ function penalis_theme_get_featured_contributors( $limit = 6 ) {
 		return array();
 	}
 
-	$users = get_users(
+	$users       = get_users(
 		array(
 			'include'  => array_column( $rows, 'post_author' ),
 			'role__in' => array( 'penalis_writer', 'contributor' ),
@@ -546,9 +553,9 @@ function penalis_theme_get_about_team() {
 				continue;
 			}
 
-			$role            = isset( $parts[1] ) && '' !== $parts[1] ? $parts[1] : __( 'Senator', 'penalis-theme' );
-			$division        = isset( $parts[2] ) ? $parts[2] : '';
-			$member          = penalis_theme_build_about_member( $user, $role, $division );
+			$role             = isset( $parts[1] ) && '' !== $parts[1] ? $parts[1] : __( 'Senator', 'penalis-theme' );
+			$division         = isset( $parts[2] ) ? $parts[2] : '';
+			$member           = penalis_theme_build_about_member( $user, $role, $division );
 			$seen_ids[ $uid ] = true;
 
 			if ( $member['is_featured'] ) {
@@ -564,7 +571,9 @@ function penalis_theme_get_about_team() {
 		$has_senator_helper = class_exists( 'Penalis_Authors' ) && method_exists( 'Penalis_Authors', 'is_user_senator' );
 		$unlisted_users     = get_users(
 			array(
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Bounded Senator lookup.
 				'meta_key'   => $senator_meta_key,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Bounded Senator lookup.
 				'meta_value' => '1',
 				'orderby'    => 'display_name',
 				'order'      => 'ASC',

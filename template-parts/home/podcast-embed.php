@@ -28,13 +28,17 @@ $penalis_thumb_url = sprintf( 'https://img.youtube.com/vi/%s/hqdefault.jpg', raw
 		<?php endif; ?>
 	</div>
 
+	<?php
+	/* translators: %s: video title */
+	$podcast_play_label = sprintf( __( 'Putar video: %s', 'penalis-theme' ), $penalis_pod_title );
+	?>
 	<div
 		class="pn-podcast-player"
 		data-pn-youtube-id="<?php echo esc_attr( $penalis_pod_yt_id ); ?>"
 		data-pn-youtube-title="<?php echo esc_attr( $penalis_pod_title ); ?>"
 		role="button"
 		tabindex="0"
-		aria-label="<?php echo esc_attr( sprintf( __( 'Putar video: %s', 'penalis-theme' ), $penalis_pod_title ) ); ?>"
+		aria-label="<?php echo esc_attr( $podcast_play_label ); ?>"
 	>
 		<img
 			class="pn-podcast-poster"

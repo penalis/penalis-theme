@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $penalis_feed = penalis_theme_query_latest_feed();
-$penalis_cats    = get_categories(
+$penalis_cats = get_categories(
 	array(
 		'orderby'    => 'count',
 		'order'      => 'DESC',

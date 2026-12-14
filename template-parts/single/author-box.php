@@ -35,7 +35,8 @@ $penalis_is_senator  = class_exists( 'Penalis_Authors' )
 		<div class="pn-author-box-identity">
 			<div class="pn-author-box-kicker"><?php esc_html_e( 'Ditulis oleh', 'penalis-theme' ); ?></div>
 			<h2 class="pn-author-box-name">
-				<a href="<?php echo esc_url( $penalis_author_url ); ?>"><?php echo esc_html( $penalis_author_name ); ?></a><?php
+				<a href="<?php echo esc_url( $penalis_author_url ); ?>"><?php echo esc_html( $penalis_author_name ); ?></a>
+				<?php
 				if ( $penalis_is_verified ) {
 					echo Penalis_Authors::verified_badge_html( '0.34em' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG helper from Penalis_Authors.
 				}

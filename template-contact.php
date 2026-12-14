@@ -16,12 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $penalis_phone           = trim( (string) penalis_theme_opt( 'footer_phone' ) );
-$penalis_phone_Href      = preg_replace( '/[^0-9]/', '', $penalis_phone );
+$penalis_phone_href      = preg_replace( '/[^0-9]/', '', $penalis_phone );
 $penalis_instagram       = ltrim( trim( (string) penalis_theme_opt( 'footer_instagram' ) ), '@' );
 $penalis_editorial_email = sanitize_email( (string) penalis_theme_opt( 'editorial_email' ) );
 $penalis_admin_email     = sanitize_email( (string) penalis_theme_opt( 'footer_email' ) );
-$penalis_cfg        = penalis_theme_contact_config();
-$penalis_accept     = '.' . implode( ',.', (array) $penalis_cfg['allowed_exts'] );
+$penalis_cfg             = penalis_theme_contact_config();
+$penalis_accept          = '.' . implode( ',.', (array) $penalis_cfg['allowed_exts'] );
 ?>
 <main id="primary" class="pn-main pn-contact-page" role="main">
 	<div class="pn-container pn-contact-container">
@@ -40,10 +40,10 @@ $penalis_accept     = '.' . implode( ',.', (array) $penalis_cfg['allowed_exts'] 
 					</div>
 
 					<div class="pn-contact-channels">
-						<?php if ( '' !== $penalis_phone && '' !== $penalis_phone_Href ) : ?>
+						<?php if ( '' !== $penalis_phone && '' !== $penalis_phone_href ) : ?>
 							<a
 								class="pn-contact-channel"
-								href="<?php echo esc_url( 'https://wa.me/' . $penalis_phone_Href ); ?>"
+								href="<?php echo esc_url( 'https://wa.me/' . $penalis_phone_href ); ?>"
 								target="_blank"
 								rel="noopener noreferrer"
 							>

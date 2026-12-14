@@ -54,10 +54,11 @@ templates and the exception for editor previews.
 
 ## Verification and Releases
 
-Run the syntax checks from the theme directory before committing or tagging.
+Run the coding standards, tests, and syntax checks from the theme directory before committing or tagging.
 
 ```bash
-find . -name '*.php' -not -path './.git/*' -exec php -l {} +
+composer check
+find . -name '*.php' -not -path './.git/*' -not -path './vendor/*' -exec php -l {} +
 node --check assets/js/theme.js
 node --check assets/js/contact.js
 node --check assets/js/editorial-authors-control.js

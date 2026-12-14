@@ -54,7 +54,7 @@ function penalis_theme_contact_turnstile_enabled() {
 		&& '' !== trim( (string) get_option( 'cfturnstile_secret', '' ) )
 		&& 'no' !== get_option( 'cfturnstile_tested' )
 		&& ( ! function_exists( 'cfturnstile_whitelisted' ) || ! cfturnstile_whitelisted() )
-		&& ! apply_filters( 'cfturnstile_widget_disable', false );
+		&& ! apply_filters( 'cfturnstile_widget_disable', false ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Third-party Simple Cloudflare Turnstile hook.
 }
 
 /**
@@ -79,6 +79,7 @@ function penalis_theme_contact_verify_turnstile() {
 	}
 
 	// The plugin also reads these POST fields directly for its outage policies.
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Caller verifies contact form nonce before invoking Turnstile verification.
 	foreach ( array( 'cf-turnstile-response', 'cfturnstile_failsafe', 'g-recaptcha-response' ) as $field ) {
 		if ( isset( $_POST[ $field ] ) && ! is_string( $_POST[ $field ] ) ) {
 			return false;
@@ -87,6 +88,7 @@ function penalis_theme_contact_verify_turnstile() {
 
 	$token    = isset( $_POST['cf-turnstile-response'] ) ? sanitize_text_field( wp_unslash( $_POST['cf-turnstile-response'] ) ) : '';
 	$failsafe = isset( $_POST['cfturnstile_failsafe'] ) ? sanitize_text_field( wp_unslash( $_POST['cfturnstile_failsafe'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 	if ( '' === $token && ! in_array( $failsafe, array( 'allow', 'recaptcha' ), true ) ) {
 		return false;
 	}
@@ -211,6 +213,7 @@ function penalis_theme_contact_with_lock( $key, callable $callback ) {
 	$acquired  = false;
 
 	if ( $can_lock ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic MySQL advisory lock for rate limiter.
 		$acquired = '1' === (string) $wpdb->get_var(
 			$wpdb->prepare( 'SELECT GET_LOCK( %s, %d )', $lock_name, 2 )
 		);
@@ -220,6 +223,7 @@ function penalis_theme_contact_with_lock( $key, callable $callback ) {
 		return $callback();
 	} finally {
 		if ( $acquired ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic MySQL advisory lock release.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock_name ) );
 		}
 	}
