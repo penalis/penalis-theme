@@ -161,13 +161,154 @@ function penalis_theme_contact_verify_timestamp( $token ) {
 }
 
 /**
- * Resolve client IP safely for transient rate limiting.
+ * Resolve client IP safely for rate limiting.
+ *
+ * Reuses Penalis Platform's trusted-proxy IP resolver when available, falling
+ * back to validated REMOTE_ADDR otherwise.
  *
  * @return string
  */
 function penalis_theme_contact_client_ip() {
-	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-	return '' !== $remote ? $remote : 'unknown';
+	$ip = '';
+
+	if ( class_exists( 'Penalis_Rate_Limiter' ) && method_exists( 'Penalis_Rate_Limiter', 'client_ip' ) ) {
+		$ip = (string) Penalis_Rate_Limiter::client_ip();
+	} else {
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ) : '';
+		$ip     = false !== filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
+	}
+
+	$ip = '' !== $ip ? $ip : 'unknown';
+
+	return (string) apply_filters( 'penalis_theme_contact_client_ip', $ip );
+}
+
+/**
+ * Whether an external object cache with atomic increment primitives is active.
+ *
+ * @return bool
+ */
+function penalis_theme_contact_use_ext_cache() {
+	return function_exists( 'wp_using_ext_object_cache' )
+		&& wp_using_ext_object_cache()
+		&& function_exists( 'wp_cache_get' )
+		&& function_exists( 'wp_cache_add' )
+		&& function_exists( 'wp_cache_incr' );
+}
+
+/**
+ * Run a callback under a per-key MySQL advisory lock on the transient fallback path.
+ *
+ * @param string   $key      Rate-limit key.
+ * @param callable $callback Critical section callback.
+ * @return mixed
+ */
+function penalis_theme_contact_with_lock( $key, callable $callback ) {
+	global $wpdb;
+
+	$can_lock  = is_object( $wpdb ) && method_exists( $wpdb, 'get_var' ) && method_exists( $wpdb, 'prepare' );
+	$lock_name = substr( 'penalis_contact_rl_' . md5( (string) $key ), 0, 64 );
+	$acquired  = false;
+
+	if ( $can_lock ) {
+		$acquired = '1' === (string) $wpdb->get_var(
+			$wpdb->prepare( 'SELECT GET_LOCK( %s, %d )', $lock_name, 2 )
+		);
+	}
+
+	try {
+		return $callback();
+	} finally {
+		if ( $acquired ) {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock_name ) );
+		}
+	}
+}
+
+/**
+ * Read-only check whether the client IP has already exceeded the contact rate limit.
+ *
+ * @param string $ip     Client IP.
+ * @param int    $limit  Maximum attempts per window.
+ * @param int    $window Window duration in seconds.
+ * @return bool
+ */
+function penalis_theme_contact_is_rate_limited( $ip, $limit, $window ) {
+	$limit  = (int) $limit;
+	$window = max( 1, (int) $window );
+	$key    = 'penalis_contact_rl_' . md5( (string) $ip );
+
+	if ( $limit <= 0 ) {
+		return true;
+	}
+
+	if ( penalis_theme_contact_use_ext_cache() ) {
+		$cache_key = $key . '_' . intdiv( time(), $window );
+		return (int) wp_cache_get( $cache_key, 'penalis_contact_rl' ) >= $limit;
+	}
+
+	$row = get_transient( $key );
+	$now = time();
+
+	if ( ! is_array( $row ) || ! isset( $row['count'], $row['until'] ) || (int) $row['until'] <= $now ) {
+		return false;
+	}
+
+	return (int) $row['count'] >= $limit;
+}
+
+/**
+ * Atomically check and consume one contact submission slot in a fixed window.
+ *
+ * @param string $ip     Client IP.
+ * @param int    $limit  Maximum attempts per window.
+ * @param int    $window Window duration in seconds.
+ * @return bool True if allowed and consumed, false when rate-limited.
+ */
+function penalis_theme_contact_consume_rate_limit( $ip, $limit, $window ) {
+	$limit  = (int) $limit;
+	$window = max( 1, (int) $window );
+	$key    = 'penalis_contact_rl_' . md5( (string) $ip );
+
+	if ( $limit <= 0 ) {
+		return false;
+	}
+
+	if ( penalis_theme_contact_use_ext_cache() ) {
+		$cache_key = $key . '_' . intdiv( time(), $window );
+		if ( (int) wp_cache_get( $cache_key, 'penalis_contact_rl' ) >= $limit ) {
+			return false;
+		}
+
+		wp_cache_add( $cache_key, 0, 'penalis_contact_rl', $window + 1 );
+		$new_count = (int) wp_cache_incr( $cache_key, 1, 'penalis_contact_rl' );
+
+		return $new_count <= $limit;
+	}
+
+	return (bool) penalis_theme_contact_with_lock(
+		$key,
+		static function () use ( $key, $limit, $window ) {
+			$now = time();
+			$row = get_transient( $key );
+
+			if ( ! is_array( $row ) || ! isset( $row['count'], $row['until'] ) || (int) $row['until'] <= $now ) {
+				$row = array(
+					'count' => 0,
+					'until' => $now + $window,
+				);
+			}
+
+			if ( (int) $row['count'] >= $limit ) {
+				return false;
+			}
+
+			++$row['count'];
+			set_transient( $key, $row, max( 1, (int) $row['until'] - $now ) );
+
+			return true;
+		}
+	);
 }
 
 /**
@@ -388,10 +529,9 @@ function penalis_theme_handle_contact_submit() {
 		wp_send_json_error( array( 'message' => $ts_check->get_error_message() ), 400 );
 	}
 
-	$cfg      = penalis_theme_contact_config();
-	$rl_key   = 'penalis_contact_rl_' . md5( penalis_theme_contact_client_ip() );
-	$rl_count = (int) get_transient( $rl_key );
-	if ( $rl_count >= (int) $cfg['rate_limit_max'] ) {
+	$cfg       = penalis_theme_contact_config();
+	$client_ip = penalis_theme_contact_client_ip();
+	if ( penalis_theme_contact_is_rate_limited( $client_ip, (int) $cfg['rate_limit_max'], (int) $cfg['rate_limit_window'] ) ) {
 		wp_send_json_error(
 			array( 'message' => __( 'Kamu sudah mengirim beberapa pesan dalam waktu singkat. Mohon tunggu 15 menit sebelum mengirim pesan lagi.', 'penalis-theme' ) ),
 			429
@@ -457,6 +597,14 @@ function penalis_theme_handle_contact_submit() {
 	}
 	$body_lines[] = sprintf( 'Dikirim dari halaman Kontak %s. Balas email ini untuk menghubungi pengirim secara langsung.', home_url( '/' ) );
 
+	if ( ! penalis_theme_contact_consume_rate_limit( $client_ip, (int) $cfg['rate_limit_max'], (int) $cfg['rate_limit_window'] ) ) {
+		penalis_theme_contact_cleanup_attachments( $staged );
+		wp_send_json_error(
+			array( 'message' => __( 'Kamu sudah mengirim beberapa pesan dalam waktu singkat. Mohon tunggu 15 menit sebelum mengirim pesan lagi.', 'penalis-theme' ) ),
+			429
+		);
+	}
+
 	$sent = false;
 	try {
 		$sent = wp_mail( $recipient, $mail_subject, implode( "\n", $body_lines ), $headers, $staged['files'] );
@@ -472,8 +620,6 @@ function penalis_theme_handle_contact_submit() {
 			500
 		);
 	}
-
-	set_transient( $rl_key, $rl_count + 1, (int) $cfg['rate_limit_window'] );
 
 	wp_send_json_success(
 		array(
