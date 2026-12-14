@@ -54,6 +54,11 @@ jobs:
           done
           echo "All ${#js_files[@]} JS files passed syntax check."
 
+      - name: Run unit tests and check deploy script
+        run: |
+          php tests/run-tests.php
+          bash -n scripts/deploy-release.sh
+
       - name: Validate theme.json and version alignment
         run: |
           node -e "JSON.parse(require('fs').readFileSync('theme.json', 'utf8')); console.log('theme.json is valid JSON.');"

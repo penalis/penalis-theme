@@ -9,7 +9,7 @@ validation messages.
 
 | Area | Start here |
 | --- | --- |
-| Editorial homepage | `front-page.php`, `template-parts/home/` |
+| Editorial homepage & archive | `front-page.php`, `template-parts/home/`, `template-editorial.php`, `inc/class-editorial-authors-control.php` |
 | Article, About, and Contact templates | `single.php`, `template-parts/single/`, `template-about.php`, `template-contact.php` |
 | Theme setup, asset loading, and site settings | `functions.php`, `inc/setup.php`, `inc/assets.php`, `inc/customizer.php` |
 | Queries and plugin integrations | `inc/queries.php` |

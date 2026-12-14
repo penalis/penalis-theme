@@ -2,7 +2,7 @@
 Contributors: penalis
 Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-images, threaded-comments, dark-mode
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 1.4.0
 License: GPLv2 or later
