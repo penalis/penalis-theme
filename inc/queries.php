@@ -343,11 +343,17 @@ function penalis_theme_get_active_quotes( $limit = 3 ) {
 }
 
 /**
- * Retrieve the next open Penalis community event (if any) via penalis-platform / penalis-event.
+ * Retrieve the next open Penalis community event (if any) directly from
+ * penalis-event, falling back to the legacy penalis-platform bridge.
  *
  * @return array<string,mixed>|null
  */
 function penalis_theme_get_open_event() {
+	if ( class_exists( 'Penalis_Event_Frontend' ) && method_exists( 'Penalis_Event_Frontend', 'open_event_announcement' ) ) {
+		$event = Penalis_Event_Frontend::open_event_announcement();
+		return is_array( $event ) ? $event : null;
+	}
+
 	if ( class_exists( 'Penalis_Dashboard' ) && method_exists( 'Penalis_Dashboard', 'open_event_announcement' ) ) {
 		$event = Penalis_Dashboard::open_event_announcement();
 		return is_array( $event ) ? $event : null;
@@ -409,7 +415,7 @@ function penalis_theme_get_featured_contributors( $limit = 6 ) {
 		$post_count = (int) $row->post_count;
 		$eligible   = $has_platform_policy
 			? Penalis_Policy::is_public_author_eligible( $user->roles, Penalis_Account_Status::get_status( $user_id ), $post_count )
-			: 'suspended' !== get_user_meta( $user_id, '_penalis_account_status', true );
+			: ! in_array( (string) get_user_meta( $user_id, '_penalis_account_status', true ), array( 'suspended', 'pending_verification', 'pending' ), true );
 		if ( ! $eligible ) {
 			continue;
 		}
@@ -457,10 +463,16 @@ function penalis_theme_community_url( $key ) {
 			return home_url( '/panduan/' );
 
 		case 'editor':
+			if ( class_exists( 'Penalis_Dashboard' ) && method_exists( 'Penalis_Dashboard', 'dashboard_url' ) ) {
+				return (string) Penalis_Dashboard::dashboard_url( array( 'view' => 'editor' ) );
+			}
 			return home_url( '/dashboard/?view=editor' );
 
 		case 'dashboard':
 		default:
+			if ( class_exists( 'Penalis_Dashboard' ) && method_exists( 'Penalis_Dashboard', 'dashboard_url' ) ) {
+				return (string) Penalis_Dashboard::dashboard_url();
+			}
 			return home_url( '/dashboard/' );
 	}
 }
@@ -548,9 +560,11 @@ function penalis_theme_get_about_team() {
 	}
 
 	if ( $include_unlisted ) {
-		$unlisted_users = get_users(
+		$senator_meta_key   = class_exists( 'Penalis_Account_Status' ) ? Penalis_Account_Status::META_SENATOR : '_penalis_is_senator';
+		$has_senator_helper = class_exists( 'Penalis_Authors' ) && method_exists( 'Penalis_Authors', 'is_user_senator' );
+		$unlisted_users     = get_users(
 			array(
-				'meta_key'   => '_penalis_is_senator',
+				'meta_key'   => $senator_meta_key,
 				'meta_value' => '1',
 				'orderby'    => 'display_name',
 				'order'      => 'ASC',
@@ -563,6 +577,9 @@ function penalis_theme_get_about_team() {
 			}
 			$uid = (int) $senator_user->ID;
 			if ( isset( $seen_ids[ $uid ] ) ) {
+				continue;
+			}
+			if ( $has_senator_helper && ! Penalis_Authors::is_user_senator( $uid ) ) {
 				continue;
 			}
 			$seen_ids[ $uid ]    = true;
