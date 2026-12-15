@@ -39,9 +39,10 @@ function penalis_theme_setup() {
 	// Register navigation menus (preserving Atlas location keys for seamless migration).
 	register_nav_menus(
 		array(
-			'main_menu'   => __( 'Menu Utama (Header)', 'penalis-theme' ),
-			'mobile_menu' => __( 'Menu Mobile (Drawer)', 'penalis-theme' ),
-			'footer_menu' => __( 'Menu Tautan (Footer)', 'penalis-theme' ),
+			'main_menu'         => __( 'Menu Utama (Header)', 'penalis-theme' ),
+			'mobile_menu'       => __( 'Menu Mobile (Drawer)', 'penalis-theme' ),
+			'footer_menu'       => __( 'Menu Tautan (Footer)', 'penalis-theme' ),
+			'footer_legal_menu' => __( 'Menu Legal (Footer Bawah)', 'penalis-theme' ),
 		)
 	);
 

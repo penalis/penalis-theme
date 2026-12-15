@@ -475,11 +475,11 @@ html[data-theme="dark"] .pn-theme-icon-sun {
 }
 
 /* ==========================================================================
-   Footer (3-Column Cards + Badges + Copyright)
+   Footer (3-Column Cards + Bottom Copyright & Legal Links)
    ========================================================================== */
 .pn-footer {
 	margin-top: 24px;
-	padding: 32px 0 36px;
+	padding: 32px 0 24px;
 	border-top: 1px solid var(--pn-border);
 	background-color: var(--pn-surface);
 	transition: background-color var(--pn-transition), border-color var(--pn-transition);
@@ -598,39 +598,15 @@ html[data-theme="dark"] .pn-footer-about {
 	color: var(--pn-accent);
 }
 
-.pn-badge-link {
-	display: inline-flex;
-	align-items: center;
-	opacity: 0.9;
-	transition: opacity var(--pn-transition);
-}
-
-.pn-badge-link:hover {
-	opacity: 1;
-}
-
 .pn-footer-bottom {
 	margin-top: 28px;
-	padding-top: 22px;
+	padding-top: 24px;
 	border-top: 1px solid var(--pn-border);
-	text-align: center;
 	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 14px;
-}
-
-.pn-footer-badges {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 14px;
-}
-
-.pn-footer-badges img {
-	height: 36px;
-	width: auto;
-	object-fit: contain;
+	flex-direction: row;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px 24px;
 }
 
 .pn-footer-copy {
@@ -638,6 +614,33 @@ html[data-theme="dark"] .pn-footer-about {
 	font-size: 0.85rem;
 	color: var(--pn-text-muted);
 	line-height: 1.6;
+	text-align: left;
+}
+
+.pn-footer-legal-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px 20px;
+	font-size: 0.85rem;
+	line-height: 1.6;
+}
+
+.pn-footer-legal-list li {
+	margin: 0;
+}
+
+.pn-footer-legal-list a {
+	color: var(--pn-text-muted);
+	transition: color var(--pn-transition);
+}
+
+.pn-footer-legal-list a:hover {
+	color: var(--pn-accent);
 }
 
 /* Scroll-to-Top Floating Button */
@@ -708,5 +711,25 @@ html[data-theme="dark"] .pn-footer-about {
 
 	.pn-main {
 		padding-block: 16px 32px;
+	}
+
+	.pn-footer {
+		padding-bottom: 28px;
+	}
+
+	.pn-footer-bottom {
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 12px;
+	}
+
+	.pn-footer-copy {
+		text-align: center;
+	}
+
+	.pn-footer-legal-list {
+		justify-content: center;
+		gap: 6px 16px;
 	}
 }

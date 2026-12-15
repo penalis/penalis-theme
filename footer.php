@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer shell (3-column editorial cards + badges + copyright + scroll-to-top).
+ * Site footer shell (3-column editorial cards + bottom copyright & legal menu + scroll-to-top).
  *
  * @package Penalis_Theme
  */
@@ -16,7 +16,6 @@ $instagram    = ltrim( trim( (string) penalis_theme_opt( 'footer_instagram' ) ),
 $email        = sanitize_email( (string) penalis_theme_opt( 'footer_email' ) );
 $copyright    = str_replace( '{year}', wp_date( 'Y' ), (string) penalis_theme_opt( 'footer_copyright' ) );
 $subcopy      = trim( (string) penalis_theme_opt( 'footer_subcopy' ) );
-$show_badges  = (bool) penalis_theme_opt( 'show_footer_badges' );
 ?>
 	</div><!-- #content -->
 
@@ -79,47 +78,27 @@ $show_badges  = (bool) penalis_theme_opt( 'show_footer_badges' );
 				</div>
 
 				<div class="pn-footer-bottom">
-					<?php if ( $show_badges ) : ?>
-						<div class="pn-footer-badges">
-							<a
-								href="https://www.dmca.com/Protection/Status.aspx?ID=d8242802-98df-4850-8e69-40fe16dbc12b"
-								title="DMCA.com Protection Status"
-								rel="nofollow noopener noreferrer"
-								target="_blank"
-								class="pn-badge-link"
-							>
-								<img
-									src="https://images.dmca.com/Badges/DMCA_badge_trn_60w.png?ID=d8242802-98df-4850-8e69-40fe16dbc12b"
-									width="42"
-									height="21"
-									loading="lazy"
-									alt="DMCA.com Protection Status"
-								>
-							</a>
-							<a
-								href="https://id.seedbacklink.com/"
-								rel="nofollow noopener noreferrer"
-								target="_blank"
-								class="pn-badge-link"
-							>
-								<img
-									src="https://id.seedbacklink.com/wp-content/uploads/2023/11/Badge-Seedbacklink_Artboard-1-webp-version.webp"
-									width="50"
-									height="21"
-									loading="lazy"
-									alt="Seedbacklink"
-									title="Seedbacklink"
-								>
-							</a>
-						</div>
-					<?php endif; ?>
-
 					<p class="pn-footer-copy">
 						<?php echo esc_html( $copyright ); ?>
 						<?php if ( '' !== $subcopy ) : ?>
 							<br><?php echo esc_html( $subcopy ); ?>
 						<?php endif; ?>
 					</p>
+					<?php
+					if ( has_nav_menu( 'footer_legal_menu' ) ) {
+						wp_nav_menu(
+							array(
+								'theme_location'       => 'footer_legal_menu',
+								'container'            => 'nav',
+								'container_class'      => 'pn-footer-legal',
+								'container_aria_label' => __( 'Tautan Legal', 'penalis-theme' ),
+								'menu_class'           => 'pn-footer-legal-list',
+								'depth'                => 1,
+								'fallback_cb'          => false,
+							)
+						);
+					}
+					?>
 				</div>
 			</div>
 		</footer>

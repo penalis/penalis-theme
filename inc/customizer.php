@@ -27,7 +27,6 @@ function penalis_theme_opt( $key ) {
 		'footer_email'                    => 'admin@penalis.com',
 		'footer_copyright'                => 'Copyright © 2021-{year} Penalis Komunitas Seni',
 		'footer_subcopy'                  => 'All Rights Reserved',
-		'show_footer_badges'              => true,
 		'podcast_heading'                 => 'Penalis Podcast',
 		'podcast_channel_url'             => '',
 		'podcast_title'                   => 'Dua Generasi, Satu Resah Perihal Puisi dan Kehidupan',
@@ -314,22 +313,6 @@ function penalis_theme_customize_register( $wp_customize ) {
 			)
 		);
 	}
-
-	$wp_customize->add_setting(
-		'penalis_show_footer_badges',
-		array(
-			'default'           => true,
-			'sanitize_callback' => 'rest_sanitize_boolean',
-		)
-	);
-	$wp_customize->add_control(
-		'penalis_show_footer_badges',
-		array(
-			'label'   => __( 'Tampilkan badge DMCA & Seedbacklink di Footer', 'penalis-theme' ),
-			'section' => 'penalis_footer_section',
-			'type'    => 'checkbox',
-		)
-	);
 
 	// Section: Analytics.
 	$wp_customize->add_section(
