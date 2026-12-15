@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,7 @@ Indonesian literary community.
 * On single posts, **Tulisan Lainnya** shows up to eight articles from the current post's primary category. The sidebar hides the core WordPress Search widget.
 * Responsive navigation with desktop dropdowns, a mobile drawer, and site search.
 * Light and dark modes with support for system preferences and a theme toggle.
+* Penalis Podcast sidebar playlist supporting up to four YouTube episodes (full URLs or video IDs) with zero-iframe click-to-play loading and an optional channel link.
 * About and Contact templates with a team directory and an email form.
 
 The theme uses Plus Jakarta Sans and includes Indonesian interface copy.
@@ -67,6 +68,13 @@ The theme validates attachments, stages them temporarily for delivery, and
 cleans up the staged files after WordPress mail completes.
 
 == Changelog ==
+
+= 1.5.0 =
+
+* Upgrade the homepage Penalis Podcast widget to a unified vertical playlist card supporting up to four YouTube episodes (accepting full URLs or video IDs), an optional YouTube channel link, and zero-iframe click-to-play switching.
+* Make Contact form IP rate limiting atomic and proxy-aware using persistent object cache counters with a MySQL `GET_LOCK` fixed-window fallback.
+* Decouple optional `penalis-platform` and `penalis-event` integrations behind explicit filters and helper guards.
+* Standardize PHP code to WordPress Coding Standards (`composer check`), add plain-PHP unit tests, update WordPress compatibility headers to 7.2, and migrate release deployment to `scripts/deploy-release.sh`.
 
 = 1.4.0 =
 
