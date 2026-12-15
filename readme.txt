@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,12 @@ The theme validates attachments, stages them temporarily for delivery, and
 cleans up the staged files after WordPress mail completes.
 
 == Changelog ==
+
+= 1.6.0 =
+
+* Register a dedicated `footer_legal_menu` (`Menu Legal (Footer Bawah)`) navigation menu location for bottom-right legal links.
+* Redesign the bottom footer bar with a two-line left-aligned copyright block and top-aligned horizontal legal links on desktop, stacking centered on mobile.
+* Permanently remove the DMCA and Seedbacklink footer badges, styles, and Customizer toggle.
 
 = 1.5.0 =
 
