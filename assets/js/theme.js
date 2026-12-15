@@ -225,26 +225,98 @@
 		});
 	}
 
-	// 5. YouTube Lite Podcast facade click-to-play (mouse & keyboard).
-	document.querySelectorAll('[data-pn-youtube-id]').forEach(function (trigger) {
-		var activate = function () {
-			var ytId = trigger.getAttribute('data-pn-youtube-id');
-			var title = trigger.getAttribute('data-pn-youtube-title') || 'Penalis Podcast';
-			if (!ytId || !/^[A-Za-z0-9_-]{6,20}$/.test(ytId)) return;
+	// 5. YouTube Lite Podcast facade & vertical playlist switcher (mouse & keyboard).
+	var mountYouTubeIframe = function (playerEl, ytId, title) {
+		if (!playerEl || !ytId || !/^[A-Za-z0-9_-]{6,20}$/.test(ytId)) return;
 
-			var iframe = document.createElement('iframe');
-			iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) + '?autoplay=1&rel=0';
-			iframe.title = title;
-			iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-			iframe.allowFullscreen = true;
-			iframe.className = 'pn-podcast-iframe';
+		var iframe = document.createElement('iframe');
+		iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) + '?autoplay=1&rel=0';
+		iframe.title = title || 'Penalis Podcast';
+		iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+		iframe.allowFullscreen = true;
+		iframe.className = 'pn-podcast-iframe';
 
-			trigger.innerHTML = '';
-			trigger.appendChild(iframe);
-			trigger.removeAttribute('role');
-			trigger.removeAttribute('tabindex');
+		playerEl.innerHTML = '';
+		playerEl.appendChild(iframe);
+		playerEl.setAttribute('data-pn-playing', '1');
+		playerEl.removeAttribute('role');
+		playerEl.removeAttribute('tabindex');
+	};
+
+	document.querySelectorAll('[data-pn-podcast-widget]').forEach(function (widget) {
+		var playerEl = widget.querySelector('[data-pn-youtube-id]');
+		if (!playerEl) return;
+
+		var items = widget.querySelectorAll('[data-pn-podcast-item]');
+
+		var setActiveItem = function (activeBtn, isPlaying) {
+			items.forEach(function (btn) {
+				var active = btn === activeBtn;
+				btn.classList.toggle('is-active', active);
+				btn.classList.toggle('is-playing', active && isPlaying);
+				if (active) {
+					btn.setAttribute('aria-current', 'true');
+				} else {
+					btn.removeAttribute('aria-current');
+				}
+				var stateEl = btn.querySelector('[data-pn-podcast-state]');
+				if (stateEl) {
+					stateEl.textContent = active ? (isPlaying ? 'Diputar' : 'Aktif') : '';
+				}
+			});
 		};
 
+		var activateCurrent = function () {
+			if (playerEl.getAttribute('data-pn-playing') === '1') return;
+			var ytId = playerEl.getAttribute('data-pn-youtube-id');
+			var title = playerEl.getAttribute('data-pn-youtube-title') || 'Penalis Podcast';
+			mountYouTubeIframe(playerEl, ytId, title);
+
+			var activeBtn = widget.querySelector('[data-pn-podcast-item].is-active');
+			if (activeBtn) {
+				setActiveItem(activeBtn, true);
+			}
+		};
+
+		playerEl.addEventListener('click', activateCurrent);
+		playerEl.addEventListener('keydown', function (ev) {
+			if (ev.key === 'Enter' || ev.key === ' ') {
+				ev.preventDefault();
+				activateCurrent();
+			}
+		});
+
+		items.forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				var ytId = btn.getAttribute('data-yt-id');
+				var title = btn.getAttribute('data-yt-title') || 'Penalis Podcast';
+				if (!ytId || !/^[A-Za-z0-9_-]{6,20}$/.test(ytId)) return;
+
+				if (btn.classList.contains('is-active') && playerEl.getAttribute('data-pn-playing') === '1') {
+					return;
+				}
+
+				playerEl.setAttribute('data-pn-youtube-id', ytId);
+				playerEl.setAttribute('data-pn-youtube-title', title);
+				playerEl.setAttribute('aria-label', 'Putar video: ' + title);
+
+				setActiveItem(btn, true);
+				mountYouTubeIframe(playerEl, ytId, title);
+			});
+		});
+	});
+
+	// Fallback for any standalone YouTube Lite trigger outside a podcast widget.
+	document.querySelectorAll('[data-pn-youtube-id]').forEach(function (trigger) {
+		if (trigger.closest('[data-pn-podcast-widget]')) return;
+		var activate = function () {
+			if (trigger.getAttribute('data-pn-playing') === '1') return;
+			mountYouTubeIframe(
+				trigger,
+				trigger.getAttribute('data-pn-youtube-id'),
+				trigger.getAttribute('data-pn-youtube-title') || 'Penalis Podcast'
+			);
+		};
 		trigger.addEventListener('click', activate, { once: true });
 		trigger.addEventListener('keydown', function (ev) {
 			if (ev.key === 'Enter' || ev.key === ' ') {

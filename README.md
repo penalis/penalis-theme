@@ -47,6 +47,9 @@ mail.
   WordPress Search widget. Search remains available in the header and footer.
 - **Responsive navigation** with desktop dropdowns, a mobile drawer, and site search.
 - **Light and dark modes** with support for system preferences and a theme toggle.
+- **Penalis Podcast playlist** in the editorial sidebar supports up to four
+  YouTube episodes (accepting full URLs or video IDs) using a zero-iframe
+  click-to-play vertical playlist card with an optional YouTube channel link.
 - **Built-in page templates** for an About page with a team directory and a
   Contact page with an email form.
 

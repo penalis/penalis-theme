@@ -21,6 +21,7 @@ $GLOBALS['penalis_theme_test_transient_expirations'] = array();
 $GLOBALS['penalis_theme_test_cache']                 = array();
 $GLOBALS['penalis_theme_test_ext_cache']             = false;
 $GLOBALS['penalis_theme_test_filters']               = array();
+$GLOBALS['penalis_theme_test_mods']                  = array();
 
 if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
@@ -158,7 +159,40 @@ $GLOBALS['wpdb'] = new class() {
 	}
 };
 
+if ( ! function_exists( 'get_theme_mod' ) ) {
+	function get_theme_mod( $name, $default_value = false ) {
+		return array_key_exists( $name, $GLOBALS['penalis_theme_test_mods'] )
+			? $GLOBALS['penalis_theme_test_mods'][ $name ]
+			: $default_value;
+	}
+}
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) {
+		return parse_url( $url, $component );
+	}
+}
+
+if ( ! function_exists( 'wp_parse_str' ) ) {
+	function wp_parse_str( $input_string, &$result ) {
+		parse_str( (string) $input_string, $result );
+	}
+}
+
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	function esc_url_raw( $url ) {
+		return trim( (string) $url );
+	}
+}
+
+if ( ! function_exists( 'rest_sanitize_boolean' ) ) {
+	function rest_sanitize_boolean( $value ) {
+		return (bool) $value;
+	}
+}
+
 require_once __DIR__ . '/../inc/contact-form.php';
+require_once __DIR__ . '/../inc/customizer.php';
 
 $passed = 0;
 $failed = 0;
@@ -249,6 +283,58 @@ $expired_ts    = time() - ( 13 * HOUR_IN_SECONDS );
 $expired_token = $expired_ts . '.' . wp_hash( 'penalis_contact_ts:' . $expired_ts, 'nonce' );
 $expired_r     = penalis_theme_contact_verify_timestamp( $expired_token );
 assert_true( is_wp_error( $expired_r ) && 'expired_token' === $expired_r->get_error_code(), 'Rejects expired timestamp token' );
+
+// 5. YouTube URL/ID parsing & podcast playlist collection.
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'QcDiz_VK2gA' ), 'Accepts bare YouTube video ID' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'https://www.youtube.com/watch?v=QcDiz_VK2gA&t=30s' ), 'Extracts ID from youtube.com/watch?v=' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'https://m.youtube.com/watch?v=QcDiz_VK2gA' ), 'Extracts ID from mobile youtube.com/watch?v=' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'https://youtu.be/QcDiz_VK2gA?si=abc123' ), 'Extracts ID from youtu.be short URL' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'youtu.be/QcDiz_VK2gA' ), 'Extracts ID from schemeless youtu.be URL' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'https://www.youtube.com/live/QcDiz_VK2gA?feature=share' ), 'Extracts ID from /live/ URL' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'https://www.youtube.com/shorts/QcDiz_VK2gA' ), 'Extracts ID from /shorts/ URL' );
+assert_same( 'QcDiz_VK2gA', penalis_theme_parse_youtube_id( 'https://www.youtube-nocookie.com/embed/QcDiz_VK2gA' ), 'Extracts ID from youtube-nocookie.com/embed/' );
+assert_same( '', penalis_theme_parse_youtube_id( 'https://evil.example/watch?v=QcDiz_VK2gA' ), 'Rejects non-YouTube domain' );
+assert_same( '', penalis_theme_parse_youtube_id( 'https://www.youtube.com/@penaliscom' ), 'Rejects channel URL without video ID' );
+assert_same( '', penalis_theme_parse_youtube_id( 'bad id!' ), 'Rejects malformed ID string' );
+
+assert_same(
+	'https://www.youtube.com/@penaliscom',
+	penalis_theme_sanitize_youtube_channel_url( 'https://www.youtube.com/@penaliscom' ),
+	'Accepts valid YouTube channel URL'
+);
+assert_same(
+	'',
+	penalis_theme_sanitize_youtube_channel_url( 'https://evil.example/@penaliscom' ),
+	'Rejects non-YouTube channel URL'
+);
+assert_same(
+	'',
+	penalis_theme_sanitize_youtube_channel_url( 'javascript:alert(1)' ),
+	'Rejects javascript: scheme on channel URL'
+);
+
+$GLOBALS['penalis_theme_test_mods'] = array();
+$default_episodes                   = penalis_theme_podcast_episodes();
+assert_same( 1, count( $default_episodes ), 'Default theme mods produce 1 backward-compatible episode' );
+assert_same( 'QcDiz_VK2gA', $default_episodes[0]['id'], 'Default slot 1 keeps existing YouTube ID' );
+
+$GLOBALS['penalis_theme_test_mods'] = array(
+	'penalis_podcast_title'        => 'Episode Satu',
+	'penalis_podcast_youtube_id'   => 'https://youtu.be/AbCdEf12345',
+	'penalis_podcast_duration'     => '53:12',
+	'penalis_podcast_2_title'      => '',
+	'penalis_podcast_2_youtube_id' => 'https://www.youtube.com/watch?v=ZyXwVu98765',
+	'penalis_podcast_2_duration'   => '42:10',
+	'penalis_podcast_3_title'      => 'Duplikat',
+	'penalis_podcast_3_youtube_id' => 'AbCdEf12345',
+	'penalis_podcast_4_title'      => 'Episode Empat',
+	'penalis_podcast_4_youtube_id' => 'https://invalid.example/watch?v=Nope12345',
+);
+$multi_episodes = penalis_theme_podcast_episodes();
+assert_same( 2, count( $multi_episodes ), 'Skips duplicate and invalid YouTube URLs across slots 1..4' );
+assert_same( 'AbCdEf12345', $multi_episodes[0]['id'], 'Slot 1 parses full youtu.be URL' );
+assert_same( 'Episode 2', $multi_episodes[1]['title'], 'Blank episode title falls back to Episode N' );
+assert_same( '42:10', $multi_episodes[1]['duration'], 'Slot 2 keeps configured duration' );
 
 echo sprintf( "Penalis Theme tests: %d passed, %d failed\n", $passed, $failed );
 exit( $failed > 0 ? 1 : 0 );

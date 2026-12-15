@@ -29,9 +29,19 @@ function penalis_theme_opt( $key ) {
 		'footer_subcopy'                  => 'All Rights Reserved',
 		'show_footer_badges'              => true,
 		'podcast_heading'                 => 'Penalis Podcast',
+		'podcast_channel_url'             => '',
 		'podcast_title'                   => 'Dua Generasi, Satu Resah Perihal Puisi dan Kehidupan',
 		'podcast_youtube_id'              => 'QcDiz_VK2gA',
 		'podcast_duration'                => '53:12',
+		'podcast_2_title'                 => '',
+		'podcast_2_youtube_id'            => '',
+		'podcast_2_duration'              => '',
+		'podcast_3_title'                 => '',
+		'podcast_3_youtube_id'            => '',
+		'podcast_3_duration'              => '',
+		'podcast_4_title'                 => '',
+		'podcast_4_youtube_id'            => '',
+		'podcast_4_duration'              => '',
 		'instagram_heading'               => 'Anambul',
 		'instagram_description'           => 'Agenda main bulanan Penalis untuk seru-seruan bareng komunitas.',
 		'instagram_post_url'              => '',
@@ -184,34 +194,88 @@ function penalis_theme_customize_register( $wp_customize ) {
 	$wp_customize->add_section(
 		'penalis_podcast_section',
 		array(
-			'title' => __( 'Beranda: Penalis Podcast', 'penalis-theme' ),
-			'panel' => 'penalis_theme_panel',
+			'title'       => __( 'Beranda: Penalis Podcast', 'penalis-theme' ),
+			'description' => __( 'Atur hingga 4 episode video YouTube untuk ditampilkan sebagai playlist vertikal di sidebar beranda. Kosongkan slot yang tidak digunakan. Anda dapat mengisi URL YouTube penuh maupun Video ID.', 'penalis-theme' ),
+			'panel'       => 'penalis_theme_panel',
 		)
 	);
 
-	$podcast_fields = array(
-		'podcast_heading'    => array( 'Judul Seksi', 'text' ),
-		'podcast_title'      => array( 'Judul Episode', 'text' ),
-		'podcast_youtube_id' => array( 'YouTube Video ID (contoh: QcDiz_VK2gA)', 'text' ),
-		'podcast_duration'   => array( 'Durasi (contoh: 53:12)', 'text' ),
+	$wp_customize->add_setting(
+		'penalis_podcast_heading',
+		array(
+			'default'           => penalis_theme_opt( 'podcast_heading' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'penalis_podcast_heading',
+		array(
+			'label'   => __( 'Judul Seksi', 'penalis-theme' ),
+			'section' => 'penalis_podcast_section',
+			'type'    => 'text',
+		)
 	);
 
-	foreach ( $podcast_fields as $key => $meta ) {
-		$wp_customize->add_setting(
-			'penalis_' . $key,
-			array(
-				'default'           => penalis_theme_opt( $key ),
-				'sanitize_callback' => 'sanitize_text_field',
-			)
+	$wp_customize->add_setting(
+		'penalis_podcast_channel_url',
+		array(
+			'default'           => penalis_theme_opt( 'podcast_channel_url' ),
+			'sanitize_callback' => 'penalis_theme_sanitize_youtube_channel_url',
+		)
+	);
+	$wp_customize->add_control(
+		'penalis_podcast_channel_url',
+		array(
+			'label'       => __( 'Link Channel / Playlist YouTube (opsional)', 'penalis-theme' ),
+			'description' => __( 'Jika diisi, tautan "Lihat di YouTube" akan tampil di bagian bawah kartu.', 'penalis-theme' ),
+			'section'     => 'penalis_podcast_section',
+			'type'        => 'url',
+			'input_attrs' => array( 'placeholder' => 'https://www.youtube.com/@penaliscom' ),
+		)
+	);
+
+	for ( $slot = 1; $slot <= 4; $slot++ ) {
+		$prefix        = 1 === $slot ? 'podcast' : 'podcast_' . $slot;
+		$is_optional   = $slot > 1 ? __( ' (opsional)', 'penalis-theme' ) : '';
+		$slot_controls = array(
+			$prefix . '_title'      => array(
+				/* translators: 1: episode slot number, 2: optional suffix */
+				'label'       => sprintf( __( 'Episode %1$d — Judul%2$s', 'penalis-theme' ), $slot, $is_optional ),
+				'type'        => 'text',
+				'description' => '',
+			),
+			$prefix . '_youtube_id' => array(
+				/* translators: 1: episode slot number, 2: optional suffix */
+				'label'       => sprintf( __( 'Episode %1$d — URL atau Video ID YouTube%2$s', 'penalis-theme' ), $slot, $is_optional ),
+				'type'        => 'text',
+				'description' => 1 === $slot ? __( 'Contoh: https://www.youtube.com/watch?v=QcDiz_VK2gA atau QcDiz_VK2gA', 'penalis-theme' ) : '',
+			),
+			$prefix . '_duration'   => array(
+				/* translators: 1: episode slot number, 2: optional suffix */
+				'label'       => sprintf( __( 'Episode %1$d — Durasi%2$s', 'penalis-theme' ), $slot, $is_optional ),
+				'type'        => 'text',
+				'description' => 1 === $slot ? __( 'Contoh: 53:12', 'penalis-theme' ) : '',
+			),
 		);
-		$wp_customize->add_control(
-			'penalis_' . $key,
-			array(
-				'label'   => $meta[0],
-				'section' => 'penalis_podcast_section',
-				'type'    => $meta[1],
-			)
-		);
+
+		foreach ( $slot_controls as $key => $meta ) {
+			$wp_customize->add_setting(
+				'penalis_' . $key,
+				array(
+					'default'           => penalis_theme_opt( $key ),
+					'sanitize_callback' => 'sanitize_text_field',
+				)
+			);
+			$wp_customize->add_control(
+				'penalis_' . $key,
+				array(
+					'label'       => $meta['label'],
+					'description' => $meta['description'],
+					'section'     => 'penalis_podcast_section',
+					'type'        => $meta['type'],
+				)
+			);
+		}
 	}
 
 	// Section: Footer.
@@ -406,4 +470,149 @@ function penalis_theme_parse_instagram_embed( $raw ) {
 		'embed_url' => $permalink . 'embed/',
 		'permalink' => $permalink,
 	);
+}
+
+/**
+ * Extract a validated YouTube video ID from a URL or bare video ID.
+ *
+ * Accepts watch?v=, youtu.be/<id>, /embed/<id>, /live/<id>, /shorts/<id>,
+ * /v/<id>, and bare 6-20 char YouTube IDs. Rejects non-YouTube hosts.
+ *
+ * @param string $raw Raw YouTube URL or video ID.
+ * @return string Validated video ID, or empty string when invalid.
+ */
+function penalis_theme_parse_youtube_id( $raw ) {
+	$raw = trim( (string) $raw );
+	if ( '' === $raw ) {
+		return '';
+	}
+
+	if ( preg_match( '/^[A-Za-z0-9_-]{6,20}$/', $raw ) ) {
+		return $raw;
+	}
+
+	if ( ! preg_match( '~^https?://~i', $raw ) ) {
+		$raw = 'https://' . ltrim( $raw, '/' );
+	}
+
+	$parts = wp_parse_url( $raw );
+	if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+		return '';
+	}
+
+	$host          = strtolower( (string) $parts['host'] );
+	$allowed_hosts = array(
+		'youtube.com',
+		'www.youtube.com',
+		'm.youtube.com',
+		'music.youtube.com',
+		'youtu.be',
+		'www.youtu.be',
+		'youtube-nocookie.com',
+		'www.youtube-nocookie.com',
+	);
+
+	if ( ! in_array( $host, $allowed_hosts, true ) ) {
+		return '';
+	}
+
+	$video_id = '';
+	$path     = trim( (string) ( $parts['path'] ?? '' ), '/' );
+
+	if ( 'youtu.be' === $host || 'www.youtu.be' === $host ) {
+		$segments = '' !== $path ? explode( '/', $path ) : array();
+		$video_id = $segments[0] ?? '';
+	} else {
+		if ( ! empty( $parts['query'] ) ) {
+			$query_vars = array();
+			wp_parse_str( (string) $parts['query'], $query_vars );
+			if ( isset( $query_vars['v'] ) && is_string( $query_vars['v'] ) ) {
+				$video_id = $query_vars['v'];
+			}
+		}
+
+		if ( '' === $video_id && preg_match( '~^(?:embed|live|shorts|v)/([A-Za-z0-9_-]{6,20})(?:/|$)~', $path, $matches ) ) {
+			$video_id = $matches[1];
+		}
+	}
+
+	$video_id = trim( (string) $video_id );
+
+	return preg_match( '/^[A-Za-z0-9_-]{6,20}$/', $video_id ) ? $video_id : '';
+}
+
+/**
+ * Sanitize an optional YouTube channel or playlist URL from Customizer input.
+ *
+ * @param mixed $raw Raw URL string.
+ * @return string Safe YouTube http(s) URL, or empty string when invalid/blank.
+ */
+function penalis_theme_sanitize_youtube_channel_url( $raw ) {
+	$raw = trim( (string) $raw );
+	if ( '' === $raw ) {
+		return '';
+	}
+
+	$parts = wp_parse_url( $raw );
+	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		return '';
+	}
+
+	$scheme = strtolower( (string) $parts['scheme'] );
+	$host   = strtolower( (string) $parts['host'] );
+
+	if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+		return '';
+	}
+
+	$allowed_hosts = array(
+		'youtube.com',
+		'www.youtube.com',
+		'm.youtube.com',
+		'youtu.be',
+		'www.youtu.be',
+	);
+
+	if ( ! in_array( $host, $allowed_hosts, true ) ) {
+		return '';
+	}
+
+	return esc_url_raw( $raw );
+}
+
+/**
+ * Collect up to 4 configured, deduplicated Penalis Podcast episodes.
+ *
+ * @return array<int,array{id: string, title: string, duration: string, poster: string, thumb: string}>
+ */
+function penalis_theme_podcast_episodes() {
+	$episodes = array();
+	$seen_ids = array();
+
+	for ( $slot = 1; $slot <= 4; $slot++ ) {
+		$prefix   = 1 === $slot ? 'podcast' : 'podcast_' . $slot;
+		$video_id = penalis_theme_parse_youtube_id( penalis_theme_opt( $prefix . '_youtube_id' ) );
+
+		if ( '' === $video_id || isset( $seen_ids[ $video_id ] ) ) {
+			continue;
+		}
+
+		$seen_ids[ $video_id ] = true;
+		$title                 = trim( (string) penalis_theme_opt( $prefix . '_title' ) );
+		if ( '' === $title ) {
+			/* translators: %d: episode number */
+			$title = sprintf( __( 'Episode %d', 'penalis-theme' ), $slot );
+		}
+
+		$encoded_id = rawurlencode( $video_id );
+		$episodes[] = array(
+			'id'       => $video_id,
+			'title'    => $title,
+			'duration' => trim( (string) penalis_theme_opt( $prefix . '_duration' ) ),
+			'poster'   => sprintf( 'https://img.youtube.com/vi/%s/hqdefault.jpg', $encoded_id ),
+			'thumb'    => sprintf( 'https://img.youtube.com/vi/%s/mqdefault.jpg', $encoded_id ),
+		);
+	}
+
+	return $episodes;
 }
