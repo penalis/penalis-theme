@@ -60,17 +60,15 @@ if ( post_password_required() || ( ! have_comments() && ! comments_open() ) ) {
 
 	$penalis_fields = array(
 		'author' => sprintf(
-			'<p class="comment-form-author"><label for="author" class="screen-reader-text">%2$s</label><input id="author" name="author" type="text" value="%1$s" placeholder="%2$s%3$s" size="30" maxlength="245"%4$s /></p>',
+			'<p class="comment-form-author"><label for="author" class="screen-reader-text">%2$s</label><input id="author" name="author" type="text" value="%1$s" placeholder="%2$s" size="30" maxlength="245"%3$s /></p>',
 			esc_attr( $penalis_commenter['comment_author'] ),
 			esc_attr__( 'Nama Kamu', 'penalis-theme' ),
-			$penalis_req ? ' *' : '',
 			$penalis_html_req
 		),
 		'email'  => sprintf(
-			'<p class="comment-form-email"><label for="email" class="screen-reader-text">%2$s</label><input id="email" name="email" type="email" value="%1$s" placeholder="%2$s%3$s" size="30" maxlength="100" aria-describedby="email-notes"%4$s /></p>',
+			'<p class="comment-form-email"><label for="email" class="screen-reader-text">%2$s</label><input id="email" name="email" type="email" value="%1$s" placeholder="%2$s" size="30" maxlength="100" aria-describedby="email-notes"%3$s /></p>',
 			esc_attr( $penalis_commenter['comment_author_email'] ),
 			esc_attr__( 'Email Kamu', 'penalis-theme' ),
-			$penalis_req ? ' *' : '',
 			$penalis_html_req
 		),
 	);
@@ -84,6 +82,15 @@ if ( post_password_required() || ( ! have_comments() && ! comments_open() ) ) {
 		);
 	}
 
+	$penalis_current_user  = wp_get_current_user();
+	$penalis_user_identity = $penalis_current_user->exists() ? $penalis_current_user->display_name : '';
+	$penalis_permalink     = get_permalink();
+	$penalis_redirect_url  = $penalis_permalink ? $penalis_permalink : '';
+	$penalis_logout_url    = wp_logout_url( $penalis_redirect_url );
+	$penalis_login_url     = ( class_exists( 'Penalis_Dashboard' ) && method_exists( 'Penalis_Dashboard', 'dashboard_url' ) )
+		? Penalis_Dashboard::dashboard_url()
+		: wp_login_url( $penalis_redirect_url );
+
 	comment_form(
 		array(
 			'title_reply_before'   => '<h3 id="reply-title" class="pn-comment-reply-title">',
@@ -92,16 +99,28 @@ if ( post_password_required() || ( ! have_comments() && ! comments_open() ) ) {
 			/* translators: %s: comment author display name */
 			'title_reply_to'       => esc_html__( 'Balas komentar %s', 'penalis-theme' ),
 			'cancel_reply_link'    => esc_html__( 'Batalkan balasan', 'penalis-theme' ),
-			'comment_notes_before' => '<p class="comment-notes">' . wp_kses(
-				__( 'Alamat email tidak akan dipublikasikan. Kolom wajib ditandai <span class="required">*</span>', 'penalis-theme' ),
-				array( 'span' => array( 'class' => array() ) )
+			'must_log_in'          => '<p class="must-log-in">' . sprintf(
+				wp_kses(
+					/* translators: %s: login URL */
+					__( 'Kamu harus <a href="%s">masuk</a> untuk memberikan komentar.', 'penalis-theme' ),
+					array( 'a' => array( 'href' => array() ) )
+				),
+				esc_url( $penalis_login_url )
 			) . '</p>',
+			'logged_in_as'         => sprintf(
+				'<p class="logged-in-as">%1$s <strong>%2$s</strong> &middot; <a href="%3$s">%4$s</a></p>',
+				esc_html__( 'Berkomentar sebagai', 'penalis-theme' ),
+				esc_html( $penalis_user_identity ),
+				esc_url( $penalis_logout_url ),
+				esc_html__( 'Logout', 'penalis-theme' )
+			),
+			'comment_notes_before' => '<p class="comment-notes">' . esc_html__( 'Alamat email tidak akan dipublikasikan.', 'penalis-theme' ) . '</p>',
 			'label_submit'         => esc_html__( 'Kirim Komentar', 'penalis-theme' ),
 			'class_submit'         => 'pn-btn-primary',
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress filter.
 			'fields'               => apply_filters( 'comment_form_default_fields', $penalis_fields ),
 			'comment_field'        => sprintf(
-				'<p class="comment-form-comment"><label for="comment" class="screen-reader-text">%1$s</label><textarea id="comment" name="comment" placeholder="%1$s *" cols="45" rows="6" maxlength="65525" required="required"></textarea></p>',
+				'<p class="comment-form-comment"><label for="comment" class="screen-reader-text">%1$s</label><textarea id="comment" name="comment" placeholder="%1$s" cols="45" rows="6" maxlength="65525" required="required"></textarea></p>',
 				esc_attr__( 'Tulis Komentar Kamu', 'penalis-theme' )
 			),
 		)

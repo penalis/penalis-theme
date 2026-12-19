@@ -362,9 +362,27 @@
 	margin: 0;
 }
 
-.comment-notes {
+.comment-notes,
+.logged-in-as,
+.must-log-in {
 	font-size: 0.84rem;
 	color: var(--pn-text-muted);
+}
+
+.logged-in-as strong {
+	color: var(--pn-text-strong);
+	font-weight: 600;
+}
+
+.logged-in-as a,
+.must-log-in a {
+	color: var(--pn-accent);
+	text-decoration: none;
+}
+
+.logged-in-as a:hover,
+.must-log-in a:hover {
+	text-decoration: underline;
 }
 
 .comment-form input[type="text"],
