@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,11 @@ The theme validates attachments, stages them temporarily for delivery, and
 cleans up the staged files after WordPress mail completes.
 
 == Changelog ==
+
+= 1.6.1 =
+
+* Replace the default logged-in comment notice with a concise `Berkomentar sebagai <Nama> · Logout` bar without the `/wp-admin/profile.php` link, and route `must_log_in` prompts to the Penalis dashboard when active.
+* Simplify the guest comment notice to `Alamat email tidak akan dipublikasikan.` and remove redundant `*` asterisks from required field placeholders.
 
 = 1.6.0 =
 
