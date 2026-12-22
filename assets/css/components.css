@@ -354,6 +354,8 @@
 }
 
 .pn-quote-card {
+	display: flex;
+	flex-direction: column;
 	min-width: 0;
 	padding: 18px 20px;
 	border-radius: var(--pn-radius);
@@ -367,6 +369,7 @@
 }
 
 .pn-quote-card__text {
+	flex: 1;
 	margin: 0;
 	font-size: 1rem;
 	line-height: 1.65;

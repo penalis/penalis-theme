@@ -55,6 +55,26 @@ $penalis_count      = count( $penalis_quotes );
 					</a>
 				</header>
 				<blockquote class="pn-quote-card__text"><?php echo esc_html( $q_text ); ?></blockquote>
+				<?php
+				$q_author_id = (int) ( $penalis_q['authorId'] ?? 0 );
+				if (
+					$q_author_id > 0 &&
+					$q_created > 0 &&
+					class_exists( 'Penalis_Daily_Quote_Reactions' ) &&
+					method_exists( 'Penalis_Daily_Quote_Reactions', 'render_controls' )
+				) {
+					$q_reactions_html = Penalis_Daily_Quote_Reactions::render_controls(
+						$q_author_id,
+						$q_created,
+						array(
+							'author_name' => $q_author,
+							'reactions'   => isset( $penalis_q['reactions'] ) && is_array( $penalis_q['reactions'] ) ? $penalis_q['reactions'] : null,
+							'variant'     => 'compact',
+						)
+					);
+					echo $q_reactions_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Penalis_Daily_Quote_Reactions::render_controls().
+				}
+				?>
 			</article>
 		<?php endforeach; ?>
 	</div>
