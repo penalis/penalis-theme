@@ -4,7 +4,7 @@ Tags: blog, news, editorial, two-columns, right-sidebar, custom-menu, featured-i
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,10 @@ The theme validates attachments, stages them temporarily for delivery, and
 cleans up the staged files after WordPress mail completes.
 
 == Changelog ==
+
+= 1.7.0 =
+
+* Feature: Display cache-safe interactive `#KalimatHariIni` reactions inside the homepage live strip (`template-parts/home/daily-quotes-strip.php`) when `penalis-platform` `v2.20.0+` (`Penalis_Daily_Quote_Reactions::render_controls()`) is active, with aligned flex-column card layouts across the 3-column grid.
 
 = 1.6.1 =
 
